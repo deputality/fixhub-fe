@@ -7,6 +7,7 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
+import { isStrictEmail } from '../../utils/email'
 import { requestGoogleAccessToken } from '../../utils/google'
 import { useLogoSrc } from '../../utils/theme'
 
@@ -36,6 +37,9 @@ function validate({ fullName, email, password }, isRegister) {
 
   if (!email.trim()) {
     errors.email = 'Введите электронную почту'
+  } else if (isRegister) {
+    // при регистрации только латиница; вход оставляем мягким, чтобы старые аккаунты не потерять
+    if (!isStrictEmail(email)) errors.email = 'Введите настоящий адрес латиницей, например example@mail.com'
   } else if (!EMAIL_RE.test(email.trim())) {
     errors.email = 'Введите корректный адрес, например example@mail.com'
   }

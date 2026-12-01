@@ -4,6 +4,7 @@ import { CircleCheck, Coins, Plus, Star } from 'lucide-react'
 import { getPerformerReviews } from '../../api/performer'
 import { useAuth } from '../../context/AuthContext'
 import Button from '../../components/common/Button'
+import OnboardingCard from './OnboardingCard'
 import OrdersPanel from './OrdersPanel'
 import ReviewsPanel from './ReviewsPanel'
 import ServicesPanel from './ServicesPanel'
@@ -57,6 +58,8 @@ export default function PerformerHome() {
     <div className="pf-home">
       <h1 className="pf-title">Добро пожаловать, {firstName}!</h1>
       <p className="pf-lead">Здесь вы можете управлять своими заказами, услугами и получать новые заявки.</p>
+
+      <OnboardingCard />
 
       <div className="pf-stats">
         <div className="pf-stat">
