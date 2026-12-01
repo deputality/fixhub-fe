@@ -35,7 +35,7 @@ export default function NotificationsBell() {
 
   // колокольчик есть на каждой странице, поэтому именно он держит WebSocket открытым.
   // Сервер сам сообщает о новых уведомлениях, опрос раз в минуту остаётся как запасной
-  useChatConnection()
+  useChatConnection(user?.role !== 'Admin')
   useChatEvent('NotificationsChanged', () => {
     refreshCount()
     if (open) loadList()
