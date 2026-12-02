@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import Footer from './components/layout/Footer'
 import Header from './components/layout/Header'
+import EmailConfirmBanner from './components/layout/EmailConfirmBanner'
 import ScrollTop from './components/common/ScrollTop'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AuthPage from './pages/auth/AuthPage'
@@ -32,6 +33,7 @@ import ContactsPage from './pages/info/ContactsPage'
 import NotFoundPage from './pages/info/NotFoundPage'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage'
+import ConfirmEmailPage from './pages/auth/ConfirmEmailPage'
 import PerformerSettingsPage from './pages/performer/PerformerSettingsPage'
 import FavoritesPage from './pages/catalog/FavoritesPage'
 import TermsPage from './pages/info/TermsPage'
@@ -39,7 +41,7 @@ import PrivacyPage from './pages/info/PrivacyPage'
 
 export default function App() {
   const { pathname } = useLocation()
-  const isAuthPage = ['/login', '/register', '/forgot-password', '/reset-password'].includes(pathname)
+  const isAuthPage = ['/login', '/register', '/forgot-password', '/reset-password', '/confirm-email'].includes(pathname)
   // у админки свой layout с боковым меню, общая шапка и подвал не нужны
   const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/')
   // у панели мастера тоже свой layout: шапка и боковое меню внутри
@@ -54,6 +56,7 @@ export default function App() {
   return (
     <div className="app-shell">
       {!hideChrome && <Header />}
+      {!isAuthPage && <EmailConfirmBanner />}
 
       <div className="app-main">
         <div key={isAuthPage ? 'auth' : isAdminPage ? 'admin' : isPerformerPage ? 'performer' : pathname} className="page-fade">
@@ -63,6 +66,7 @@ export default function App() {
           <Route path="/register" element={<AuthPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/confirm-email" element={<ConfirmEmailPage />} />
           <Route path="/services/:id" element={<ServicePage />} />
           <Route path="/performers/:id" element={<PerformerPublicPage />} />
           <Route

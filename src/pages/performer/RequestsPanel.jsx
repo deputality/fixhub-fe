@@ -91,7 +91,7 @@ export default function RequestsPanel() {
   const [services, setServices] = useState([])
   const [target, setTarget] = useState(null)
   const verification = useVerificationLimits()
-  const canOffer = verification?.limits.canSendOffers !== false
+  const maxOffers = verification?.limits.maxOffersPerDay ?? null
 
   useEffect(() => {
     let cancelled = false
@@ -136,9 +136,9 @@ export default function RequestsPanel() {
       <h2>Запросы клиентов</h2>
       <p className="pf-panel-lead">Клиенты описывают задачу, вы предлагаете свою цену, клиент выбирает мастера.</p>
 
-      {!canOffer && (
+      {verification && !verification.isVerified && maxOffers !== null && (
         <VerificationLimitNotice>
-          Пока профиль не проверен, вы видите запросы клиентов, но не можете предлагать цену.
+          Профиль не проверен: можно отправлять не больше {maxOffers} новых предложений в сутки.
         </VerificationLimitNotice>
       )}
 
@@ -185,7 +185,7 @@ export default function RequestsPanel() {
                 )}
                 {r.status === 'Open' && (
                   <div className="rq-actions">
-                    <Button onClick={() => setTarget(r)} disabled={!canOffer}>{active && offer.status === 'Pending' ? 'Изменить предложение' : 'Предложить цену'}</Button>
+                    <Button onClick={() => setTarget(r)}>{active && offer.status === 'Pending' ? 'Изменить предложение' : 'Предложить цену'}</Button>
                     {active && offer.status === 'Pending' && (
                       <button type="button" className="rv-link danger" onClick={() => withdraw(r)}>Отозвать</button>
                     )}

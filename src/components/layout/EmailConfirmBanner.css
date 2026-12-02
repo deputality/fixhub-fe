@@ -1,0 +1,9 @@
+/* Полоса «Подтвердите почту» */
+.ecb { background: var(--warning-bg); color: var(--warning-text); border-bottom: 1px solid var(--line); }
+.ecb-inner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0; font-size: 14px; line-height: 1.4; }
+.ecb-inner svg { flex-shrink: 0; }
+.ecb-inner > span { flex: 1; min-width: 220px; }
+.ecb-btn { padding: 6px 12px; border: 1px solid currentColor; border-radius: var(--r-md); background: none; color: inherit;
+  font: inherit; font-weight: 600; cursor: pointer; transition: opacity .2s; }
+.ecb-btn:hover:not(:disabled) { opacity: .8; }
+.ecb-btn:disabled { opacity: .6; cursor: default; }

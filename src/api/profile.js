@@ -11,8 +11,12 @@ export const updateProfile = (body) => api('/api/profile', { method: 'PUT', body
 export const updateEmailNotifications = (emailNotifications) =>
   api('/api/profile/notifications', { method: 'PUT', body: { emailNotifications } })
 
-export const changePassword = (currentPassword, newPassword) =>
-  api('/api/profile/password', { method: 'POST', body: { currentPassword, newPassword } })
+// после смены пароля старые токены не работают, сервер присылает новый
+export const changePassword = async (currentPassword, newPassword) => {
+  const data = await api('/api/profile/password', { method: 'POST', body: { currentPassword, newPassword } })
+  if (data?.token) localStorage.setItem('token', data.token)
+  return data
+}
 
 // Удаление аккаунта: данные обезличиваются, вход закрывается. Нужен пароль и отсутствие незавершённых заказов.
 export const deleteAccount = (password) =>

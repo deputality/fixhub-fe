@@ -203,3 +203,22 @@
   color: var(--warning-text); font-size: 14px; line-height: 1.4; }
 .vl-notice svg { flex-shrink: 0; margin-top: 1px; }
 .vl-notice a { color: inherit; font-weight: 600; text-decoration: underline; white-space: nowrap; }
+
+/* Пошаговый старт мастера */
+.pf-onb { margin: 0 0 24px; padding: 20px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  animation: rise .6s var(--ease-out) .1s both; }
+.pf-onb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.pf-onb-head h2 { margin: 0; font-size: 18px; }
+.pf-onb-head span { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.pf-onb-bar { height: 8px; margin-bottom: 14px; border-radius: var(--r-pill); background: var(--accent-soft-3); overflow: hidden; }
+.pf-onb-bar i { display: block; height: 100%; border-radius: inherit; background: var(--blue); transition: width .5s var(--ease-out); }
+.pf-onb-list { margin: 0; padding: 0; list-style: none; }
+.pf-onb-step { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.pf-onb-step + .pf-onb-step { border-top: 1px solid var(--line); }
+.pf-onb-mark { flex-shrink: 0; display: flex; color: var(--text-faint); }
+.pf-onb-step.done .pf-onb-mark { color: var(--success-text); }
+.pf-onb-body { flex: 1; min-width: 0; }
+.pf-onb-title { font-weight: 600; }
+.pf-onb-step.done .pf-onb-title { color: var(--text-muted); font-weight: 500; }
+.pf-onb-hint { margin-top: 2px; font-size: 13px; color: var(--text-muted); }
+@media (max-width: 560px) { .pf-onb-step { flex-wrap: wrap; } .pf-onb-body { flex-basis: calc(100% - 40px); } }

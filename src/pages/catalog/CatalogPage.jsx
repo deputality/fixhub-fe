@@ -26,6 +26,7 @@ const SORTS = [
   { value: 'TitleAsc', label: 'По названию' },
 ]
 const NEAREST = { value: 'Distance', label: 'Сначала ближайшие' }
+const RELEVANT = { value: 'Relevance', label: 'Сначала подходящие' }
 
 function HeroSearch({ initial, onSearch }) {
   const [value, setValue] = useState(initial)
@@ -73,8 +74,11 @@ export default function CatalogPage() {
   // точка пользователя считается заданной, только если обе координаты числа
   const hasGeo = params.has('lat') && params.has('lng') && Number.isFinite(lat) && Number.isFinite(lng)
   // «Сначала ближайшие» без точки на карте сервер не примет
-  const rawSort = params.get('sort') ?? 'RatingDesc'
-  const sort = rawSort === 'Distance' && !hasGeo ? 'RatingDesc' : rawSort
+  // при поиске по словам по умолчанию сначала самое подходящее
+  const defaultSort = q ? 'Relevance' : 'RatingDesc'
+  const rawSort = params.get('sort') ?? defaultSort
+  const unavailable = (rawSort === 'Distance' && !hasGeo) || (rawSort === 'Relevance' && !q)
+  const sort = unavailable ? defaultSort : rawSort
   const page = mapView ? 1 : Number(params.get('page')) || 1
   const key = params.toString()
 
@@ -341,7 +345,7 @@ export default function CatalogPage() {
                   className="sort"
                   value={sort}
                   onChange={(value) => update({ sort: value })}
-                  options={hasGeo ? [NEAREST, ...SORTS] : SORTS}
+                  options={[...(q ? [RELEVANT] : []), ...(hasGeo ? [NEAREST] : []), ...SORTS]}
                   ariaLabel="Сортировка"
                 />
               </div>
