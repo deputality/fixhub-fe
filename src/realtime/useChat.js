@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { acquireChat, getChatState, onChatEvent, onChatState } from './chatConnection'
 
 // Держит соединение открытым, пока компонент на экране.
-// enabled = false: соединение не нужно (у администратора нет доступа к чату, хаб ответил бы 403)
+// enabled = false: соединение не нужно (например, пока человек не вошёл в аккаунт)
 export function useChatConnection(enabled = true) {
   useEffect(() => (enabled ? acquireChat() : undefined), [enabled])
 }

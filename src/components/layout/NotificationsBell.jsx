@@ -6,6 +6,7 @@ import {
   getNotifications, getUnreadCount, markAllNotificationsRead, markNotificationRead,
 } from '../../api/notifications'
 import { useChatConnection, useChatEvent } from '../../realtime/useChat'
+import { notificationPath } from '../../utils/notificationTarget'
 import './NotificationsBell.css'
 
 const POLL_MS = 60000
@@ -35,7 +36,7 @@ export default function NotificationsBell() {
 
   // колокольчик есть на каждой странице, поэтому именно он держит WebSocket открытым.
   // Сервер сам сообщает о новых уведомлениях, опрос раз в минуту остаётся как запасной
-  useChatConnection(user?.role !== 'Admin')
+  useChatConnection(Boolean(user))
   useChatEvent('NotificationsChanged', () => {
     refreshCount()
     if (open) loadList()
@@ -91,17 +92,8 @@ export default function NotificationsBell() {
       markNotificationRead(n.id).catch(() => {})
       setCount((c) => Math.max(0, c - 1))
     }
-    if (user?.role === 'Client') {
-      // клиент: предложения по запросам цены, ответы мастеров на отзывы, заказы
-      if (n.requestId || n.type === 'NewOffer') navigate('/requests')
-      else if (n.orderId || n.reviewId || n.type === 'ReviewReply') navigate('/orders')
-      return
-    }
-    if (n.type === 'OfferAccepted') navigate('/performer/orders')
-    else if (n.orderId) navigate('/performer/orders')
-    else if (n.reviewId) navigate('/performer/reviews')
-    else if (n.requestId) navigate('/performer/requests')
-    else if (n.type === 'ProfileVerified') navigate('/performer/profile')
+    const path = notificationPath(n, user?.role)
+    if (path) navigate(path)
   }
 
   async function readAll() {

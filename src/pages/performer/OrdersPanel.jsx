@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { CircleAlert, ClipboardList, MapPin, Phone, Wrench } from 'lucide-react'
 import {
   completeOrder, confirmOrder, getIncomingOrders, rejectOrder, startOrder,
@@ -59,12 +60,22 @@ export default function OrdersPanel({ onChanged }) {
   const { show } = useToast()
   const guard = useAuthGuard()
 
-  const [filter, setFilter] = useState('New')
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  // по всплывающему уведомлению о сообщении сразу показываем все заказы, чтобы нужный нашёлся
+  const [filter, setFilter] = useState(() => (location.state?.openChat ? 'all' : 'New'))
   const [result, setResult] = useState({ key: null, orders: [], error: '' })
   const [page, setPage] = useState(1)
   const [busyId, setBusyId] = useState(null)
   const [rejectTarget, setRejectTarget] = useState(null)
-  const [chatOrder, setChatOrder] = useState(null)
+  // чат открывается кнопкой или по всплывающему уведомлению (location.state.openChat)
+  const [chatManual, setChatManual] = useState(null)
+  const chatOrder = chatManual ?? result.orders.find((o) => o.id === location.state?.openChat) ?? null
+  const setChatOrder = (order) => {
+    setChatManual(order)
+    if (order === null && location.state?.openChat) navigate(location.pathname, { replace: true, state: null })
+  }
   const { unread, refresh: refreshUnread } = useUnreadChats()
 
   useEffect(() => {

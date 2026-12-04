@@ -9,6 +9,7 @@ import {
 } from '../../api/admin'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import DocumentsModal from '../../components/admin/DocumentsModal'
 import Pagination from '../../components/common/Pagination'
 import Select from '../../components/common/Select'
@@ -352,6 +353,15 @@ function UsersPanel({ onAuthError }) {
       })
     return () => { cancelled = true }
   }, [key, query, tab, page, onAuthError])
+
+  // мастер загрузил документ или появился новый пользователь для проверки: список обновляется тихо, без экрана загрузки
+  useChatConnection()
+  useChatEvent('AdminChanged', () => {
+    const { role, isVerified } = USER_TABS.find((t) => t.id === tab)
+    getAdminUsers({ search: query, role, isVerified, page, pageSize: PAGE_SIZE })
+      .then((res) => setData((d) => (d.key !== key ? d : { key, items: res.items, total: res.totalCount, totalPages: res.totalPages, error: '' })))
+      .catch(() => {})
+  })
 
   // пока ключ загруженных данных не совпал с текущим, показываем старые строки приглушёнными
   const loading = data.key !== key

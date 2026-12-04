@@ -6,22 +6,40 @@ export const getAdminStats = () => api('/api/admin/stats')
 export const getOrdersByDay = (days) => api(`/api/admin/stats/orders-by-day?days=${days}`)
 
 // role: 'Performer' и т.п.; isVerified: true, false или undefined (все)
-export function getAdminUsers({ search, role, isVerified, page, pageSize }) {
+// быстрые фильтры: isBlocked, emailConfirmed (true/false), registeredWithinHours (число), suspicious (true)
+export function getAdminUsers({ search, role, isVerified, isBlocked, isDeleted, emailConfirmed, registeredWithinHours, suspicious, verificationPending, hasDocuments, page, pageSize }) {
   const qs = new URLSearchParams({ page, pageSize })
   if (search) qs.set('search', search)
   if (role) qs.set('role', role)
   if (isVerified !== undefined) qs.set('isVerified', isVerified)
+  if (isBlocked !== undefined) qs.set('isBlocked', isBlocked)
+  if (emailConfirmed !== undefined) qs.set('emailConfirmed', emailConfirmed)
+  if (registeredWithinHours) qs.set('registeredWithinHours', registeredWithinHours)
+  if (isDeleted !== undefined) qs.set('isDeleted', isDeleted)
+  if (suspicious) qs.set('suspicious', 'true')
+  if (verificationPending) qs.set('verificationPending', 'true')
+  if (hasDocuments !== undefined) qs.set('hasDocuments', hasDocuments)
   return api(`/api/admin/users?${qs}`)
 }
 
 // отметка «Проверенный мастер» (только для исполнителей)
 export const verifyUser = (id) => api(`/api/admin/users/${id}/verify`, { method: 'POST' })
 
+// отказ в проверке: мастер получит причину уведомлением
+export const rejectVerification = (id, reason) => api(`/api/admin/users/${id}/reject-verification`, { method: 'POST', body: { reason } })
+
 export const unverifyUser = (id) => api(`/api/admin/users/${id}/unverify`, { method: 'POST' })
 
-export const blockUser = (id) => api(`/api/admin/users/${id}/block`, { method: 'POST' })
+// reason попадает в журнал действий (поле details)
+export const blockUser = (id, reason) => api(`/api/admin/users/${id}/block`, { method: 'POST', body: reason ? { reason } : undefined })
 
-export const unblockUser = (id) => api(`/api/admin/users/${id}/unblock`, { method: 'POST' })
+export const unblockUser = (id, reason) => api(`/api/admin/users/${id}/unblock`, { method: 'POST', body: reason ? { reason } : undefined })
+
+// «мягкое» удаление: пользователь помечается удалённым, данные не стираются
+export const deleteUser = (id, reason) => api(`/api/admin/users/${id}`, { method: 'DELETE', body: { reason } })
+
+// отмена удаления
+export const restoreUser = (id) => api(`/api/admin/users/${id}/restore`, { method: 'POST' })
 
 // isHidden: true, false или undefined (все отзывы)
 export function getAdminReviews({ isHidden, page, pageSize }) {

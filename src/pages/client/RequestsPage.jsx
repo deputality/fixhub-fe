@@ -6,6 +6,7 @@ import { acceptOffer, cancelRequest, createRequest, getMyRequests, getRequest } 
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useAuthGuard } from '../../utils/useAuthGuard'
+import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import { validateContact } from '../../utils/contactForm'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
@@ -161,6 +162,14 @@ function Offers({ requestId, request, onAccepted }) {
     return () => { cancelled = true }
   }, [requestId, guard])
 
+  // мастер прислал, изменил или отозвал предложение: список обновляется сам
+  useChatConnection()
+  useChatEvent('RequestsChanged', () => {
+    getRequest(requestId)
+      .then((d) => setState({ status: 'ready', offers: d.offers ?? [], error: '' }))
+      .catch(() => {})
+  })
+
   async function accept(offer) {
     setBusyId(offer.id)
     try {
@@ -229,6 +238,14 @@ export default function RequestsPage() {
       })
     return () => { cancelled = true }
   }, [guard])
+
+  // новые предложения и счётчики приходят без перезагрузки страницы
+  useChatConnection()
+  useChatEvent('RequestsChanged', () => {
+    getMyRequests()
+      .then((items) => setState((s) => ({ ...s, status: 'ready', items, error: '' })))
+      .catch(() => {})
+  })
 
   const patch = useCallback((id, changes) => {
     setState((s) => ({ ...s, items: s.items.map((r) => (r.id === id ? { ...r, ...changes } : r)) }))

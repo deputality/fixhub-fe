@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CircleAlert, MapPin, MessageSquareText } from 'lucide-react'
 import { getMyServices } from '../../api/performer'
 import { getPerformerRequests, saveOffer, withdrawOffer } from '../../api/requests'
 import { useToast } from '../../context/ToastContext'
 import { useAuthGuard } from '../../utils/useAuthGuard'
+import { useLiveRefresh } from '../../realtime/useChat'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
 import Modal from '../../components/common/Modal'
@@ -107,6 +108,14 @@ export default function RequestsPanel() {
       })
     return () => { cancelled = true }
   }, [guard])
+
+  // лента обновляется сама: сервер сообщает о новой или отменённой заявке (RequestsChanged)
+  const refreshQuiet = useCallback(() => {
+    getPerformerRequests()
+      .then((items) => setState((s) => ({ ...s, status: 'ready', items, error: '' })))
+      .catch(() => {})
+  }, [])
+  useLiveRefresh(refreshQuiet, 'RequestsChanged')
 
   function patch(id, changes) {
     setState((s) => ({ ...s, items: s.items.map((r) => (r.id === id ? { ...r, ...changes } : r)) }))

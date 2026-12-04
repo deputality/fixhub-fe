@@ -7,6 +7,7 @@ import Button from '../../components/common/Button'
 import { ReviewPhotos, ReviewReply } from '../../components/feedback/ReviewExtras'
 import '../../components/common/Features.css'
 import { useAuthGuard } from '../../utils/useAuthGuard'
+import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 
 const PAGE = 6
 
@@ -81,6 +82,19 @@ export default function ReviewsPanel() {
       })
     return () => { cancelled = true }
   }, [guard])
+
+  // новый отзыв приходит уведомлением: первая страница обновляется сама.
+  // Если человек уже подгрузил следующие страницы, список не трогаем, чтобы он не «прыгал»
+  useChatConnection()
+  useChatEvent('NotificationsChanged', () => {
+    if (state.page !== 1) return
+    getPerformerReviews({ page: 1, pageSize: PAGE })
+      .then((d) => setState((s) => (s.page !== 1 ? s : {
+        ...s, status: 'ready', rating: d.rating, total: d.reviewCount,
+        items: d.reviews.items, totalPages: d.reviews.totalPages, error: '',
+      })))
+      .catch(() => {})
+  })
 
   async function loadMore() {
     setMore(true)

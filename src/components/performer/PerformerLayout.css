@@ -37,8 +37,9 @@
   .pf-switch-arrow { color: var(--text-muted); transition: transform .25s var(--ease-out); }
   .pf-switch.open .pf-switch-arrow { transform: rotate(180deg); }
 
-  /* список разделов прижат к нижней кромке полосы (68 + 52 = 120 px); профиль мастера в нём не нужен */
-  .pf-side { position: fixed; top: 120px; left: 0; right: 0; z-index: var(--z-drawer); max-height: calc(100vh - 120px); overflow-y: auto;
+  /* список разделов прижат к нижней кромке полосы (68 + 52 = 120 px); профиль мастера в нём не нужен.
+     Слой ниже шапки (--z-header): меню пользователя и уведомления из шапки открываются поверх списка, а не прячутся под ним */
+  .pf-side { position: fixed; top: 120px; left: 0; right: 0; z-index: var(--z-sticky); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain;
     padding: 8px 12px 12px; background: var(--surface); border-right: none; border-bottom: 1px solid var(--line); box-shadow: 0 18px 30px rgba(15, 23, 42, .12);
     opacity: 0; transform: translateY(-8px); visibility: hidden; pointer-events: none;
     transition: opacity .2s, transform .2s var(--ease-out), visibility 0s linear .2s; }
@@ -46,7 +47,7 @@
     transition: opacity .2s, transform .2s var(--ease-out), visibility 0s; }
   .pf-side-inner { position: static; }
   .pf-me { display: none; }
-  .pf-overlay { display: block; position: fixed; top: 120px; left: 0; right: 0; bottom: 0; z-index: var(--z-menu); background: rgba(15, 23, 42, .4);
+  .pf-overlay { display: block; position: fixed; top: 120px; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky); background: rgba(15, 23, 42, .4);
     animation: fade .2s ease-out; }
 
   .pf-content { padding: 20px var(--gutter) 40px; }

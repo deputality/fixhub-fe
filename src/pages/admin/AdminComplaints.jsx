@@ -4,6 +4,7 @@ import { CircleAlert, CircleCheck, CircleX, Star } from 'lucide-react'
 import { getAdminComplaints, rejectComplaint, resolveComplaint } from '../../api/admin'
 import { useToast } from '../../context/ToastContext'
 import { useAuthGuard } from '../../utils/useAuthGuard'
+import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import Modal from '../../components/common/Modal'
 import Pagination from '../../components/common/Pagination'
 import Select from '../../components/common/Select'
@@ -136,6 +137,14 @@ export default function AdminComplaints() {
       })
     return () => { cancelled = true }
   }, [key, filter, page, onAuthError])
+
+  // новая жалоба появляется в списке сразу; данные меняются тихо, без экрана загрузки
+  useChatConnection()
+  useChatEvent('AdminChanged', () => {
+    getAdminComplaints({ status: filter, page, pageSize: PAGE_SIZE })
+      .then((res) => setData((d) => (d.key !== key ? d : { key, items: res.items, total: res.totalCount, totalPages: res.totalPages, error: '' })))
+      .catch(() => {})
+  })
 
   const loading = data.key !== key
 

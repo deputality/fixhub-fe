@@ -3,6 +3,7 @@ import { CircleAlert, Eye, EyeOff, Star } from 'lucide-react'
 import { getAdminReviews, hideReview, showReview } from '../../api/admin'
 import { useToast } from '../../context/ToastContext'
 import { useAuthGuard } from '../../utils/useAuthGuard'
+import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import Pagination from '../../components/common/Pagination'
 import Select from '../../components/common/Select'
 import { ReviewPhotos, ReviewReply } from '../../components/feedback/ReviewExtras'
@@ -60,6 +61,14 @@ export default function AdminReviews() {
       })
     return () => { cancelled = true }
   }, [key, filter, page, onAuthError])
+
+  // новый отзыв появляется в списке сразу; данные меняются тихо, без экрана загрузки
+  useChatConnection()
+  useChatEvent('AdminChanged', () => {
+    getAdminReviews({ isHidden: toQuery[filter], page, pageSize: PAGE_SIZE })
+      .then((res) => setData((d) => (d.key !== key ? d : { key, items: res.items, total: res.totalCount, totalPages: res.totalPages, error: '' })))
+      .catch(() => {})
+  })
 
   const loading = data.key !== key
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CircleAlert, ClipboardList, Phone, RotateCw, Star } from 'lucide-react'
 import { cancelOrder, createReview, getMyOrders, getMyReviews, repeatOrder } from '../../api/orders'
 import { getCart } from '../../api/cart'
@@ -148,6 +148,7 @@ export default function OrdersPage() {
   const { show } = useToast()
   const { setCount } = useCart()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const [state, setState] = useState({ status: 'loading', orders: [], error: '' })
   const [reviewedIds, setReviewedIds] = useState(() => new Set())
@@ -159,7 +160,13 @@ export default function OrdersPage() {
   const [cancelTarget, setCancelTarget] = useState(null)
   const [repeatBusy, setRepeatBusy] = useState(null)
   const [reviewTarget, setReviewTarget] = useState(null)
-  const [chatOrder, setChatOrder] = useState(null)
+  // чат открывается кнопкой или по всплывающему уведомлению (location.state.openChat)
+  const [chatManual, setChatManual] = useState(null)
+  const chatOrder = chatManual ?? state.orders.find((o) => o.id === location.state?.openChat) ?? null
+  const setChatOrder = (order) => {
+    setChatManual(order)
+    if (order === null && location.state?.openChat) navigate(location.pathname, { replace: true, state: null })
+  }
   const { unread, refresh: refreshUnread } = useUnreadChats()
 
   const live = useRef({})

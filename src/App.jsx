@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import Footer from './components/layout/Footer'
 import Header from './components/layout/Header'
 import EmailConfirmBanner from './components/layout/EmailConfirmBanner'
+import RealtimeToasts from './components/layout/RealtimeToasts'
 import ScrollTop from './components/common/ScrollTop'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AuthPage from './pages/auth/AuthPage'
@@ -57,6 +58,7 @@ export default function App() {
     <div className="app-shell">
       {!hideChrome && <Header />}
       {!isAuthPage && <EmailConfirmBanner />}
+      <RealtimeToasts />
 
       <div className="app-main">
         <div key={isAuthPage ? 'auth' : isAdminPage ? 'admin' : isPerformerPage ? 'performer' : pathname} className="page-fade">

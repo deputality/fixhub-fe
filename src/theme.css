@@ -28,9 +28,9 @@ html[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg
 .theme-toggle:hover { background: var(--surface-3); transform: rotate(-12deg) scale(1.08); }
 .theme-toggle svg { display: block; }
 
-/* логотип для тёмного фона компактнее светлого, поэтому слегка увеличиваем */
-html[data-theme="dark"] .site-logo img { transform: scale(1.25); transform-origin: left center; }
-html[data-theme="dark"] .auth-logo img { transform: scale(1.25); transform-origin: left center; }
+/* логотип для тёмного фона компактнее светлого, поэтому слегка увеличиваем: высотой, а не transform, иначе он наезжает на соседние ссылки */
+html[data-theme="dark"] .site-logo img { height: 46px; }
+html[data-theme="dark"] .auth-logo img { height: 50px; }
 
 /* пятна на фоне страницы входа */
 html[data-theme="dark"] .auth-bg { --auth-blob-1: #43557b; --auth-blob-2: #383067; --auth-blob-3: #3b6073; }
