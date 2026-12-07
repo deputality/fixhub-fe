@@ -2,16 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ArrowDown, ArrowUp, Ban, Calendar, CircleAlert, CircleCheck, ClipboardList,
-  Coins, FileText, Minus, Search, ShieldCheck, ShieldOff, Star, Users,
+  Coins, FileText, Minus, RotateCcw, Search, ShieldCheck, ShieldOff, Star, Trash2, Users,
 } from 'lucide-react'
 import {
-  blockUser, getAdminStats, getAdminUsers, getOrdersByDay, unblockUser, unverifyUser, verifyUser,
+  blockUser, deleteUser, getAdminStats, getAdminUsers, getOrdersByDay, restoreUser, unblockUser, unverifyUser, verifyUser,
 } from '../../api/admin'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import DocumentsModal from '../../components/admin/DocumentsModal'
 import Pagination from '../../components/common/Pagination'
+import ReasonModal from '../../components/common/ReasonModal'
 import Select from '../../components/common/Select'
 import './AdminPage.css'
 
@@ -34,6 +35,7 @@ const USER_TABS = [
   { id: 'all', label: 'Все' },
   { id: 'performers', label: 'Мастера', role: 'Performer' },
   { id: 'pending', label: 'Ждут проверки', role: 'Performer', isVerified: false },
+  { id: 'deleted', label: 'Удалённые', isDeleted: true },
 ]
 
 const num = (n) => n.toLocaleString('ru-RU')
@@ -326,6 +328,7 @@ function UsersPanel({ onAuthError }) {
   const [busyId, setBusyId] = useState(null)
   const [tab, setTab] = useState('all')
   const [docsUser, setDocsUser] = useState(null)
+  const [removeUser, setRemoveUser] = useState(null)
   const [data, setData] = useState({ key: null, items: [], total: 0, totalPages: 0, error: '' })
 
   // запрос уходит не на каждую букву, а когда человек перестал печатать
@@ -341,8 +344,8 @@ function UsersPanel({ onAuthError }) {
 
   useEffect(() => {
     let cancelled = false
-    const { role, isVerified } = USER_TABS.find((t) => t.id === tab)
-    getAdminUsers({ search: query, role, isVerified, page, pageSize: PAGE_SIZE })
+    const { role, isVerified, isDeleted } = USER_TABS.find((t) => t.id === tab)
+    getAdminUsers({ search: query, role, isVerified, isDeleted, page, pageSize: PAGE_SIZE })
       .then((res) => {
         if (cancelled) return
         setData({ key, items: res.items, total: res.totalCount, totalPages: res.totalPages, error: '' })
@@ -357,8 +360,8 @@ function UsersPanel({ onAuthError }) {
   // мастер загрузил документ или появился новый пользователь для проверки: список обновляется тихо, без экрана загрузки
   useChatConnection()
   useChatEvent('AdminChanged', () => {
-    const { role, isVerified } = USER_TABS.find((t) => t.id === tab)
-    getAdminUsers({ search: query, role, isVerified, page, pageSize: PAGE_SIZE })
+    const { role, isVerified, isDeleted } = USER_TABS.find((t) => t.id === tab)
+    getAdminUsers({ search: query, role, isVerified, isDeleted, page, pageSize: PAGE_SIZE })
       .then((res) => setData((d) => (d.key !== key ? d : { key, items: res.items, total: res.totalCount, totalPages: res.totalPages, error: '' })))
       .catch(() => {})
   })
@@ -394,6 +397,31 @@ function UsersPanel({ onAuthError }) {
       show(updated.isVerified ? 'Мастер подтверждён' : 'Отметка проверки снята')
     } catch (err) {
       if (!onAuthError(err)) show(err?.error ?? 'Не удалось выполнить действие', 'error')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  // «мягкое» удаление: вход закрыт, данные целы, во вкладке «Удалённые» пользователя можно восстановить
+  async function confirmDelete(reason) {
+    try {
+      await deleteUser(removeUser.id, reason)
+      show('Пользователь удалён')
+      setRemoveUser(null)
+      setReload((r) => r + 1)
+    } catch (err) {
+      if (!onAuthError(err)) show(err?.error ?? 'Не удалось удалить пользователя', 'error')
+    }
+  }
+
+  async function restore(user) {
+    setBusyId(user.id)
+    try {
+      await restoreUser(user.id)
+      show('Пользователь восстановлен')
+      setReload((r) => r + 1)
+    } catch (err) {
+      if (!onAuthError(err)) show(err?.error ?? 'Не удалось восстановить пользователя', 'error')
     } finally {
       setBusyId(null)
     }
@@ -475,8 +503,8 @@ function UsersPanel({ onAuthError }) {
                     <td data-label="Имя">{u.fullName}</td>
                     <td data-label="Роль"><span className={`adm-pill ${role.cls}`}>{role.label}</span></td>
                     <td data-label="Статус">
-                      <span className={`adm-pill ${u.isBlocked ? 'adm-st-blocked' : 'adm-st-active'}`}>
-                        {u.isBlocked ? 'Заблокирован' : 'Активен'}
+                      <span className={`adm-pill ${u.isDeleted || u.isBlocked ? 'adm-st-blocked' : 'adm-st-active'}`}>
+                        {u.isDeleted ? 'Удалён' : u.isBlocked ? 'Заблокирован' : 'Активен'}
                       </span>
                     </td>
                     <td data-label="Проверка">
@@ -497,6 +525,12 @@ function UsersPanel({ onAuthError }) {
                     <td className="adm-cell-act">
                       {u.role === 'Admin' ? (
                         <span className="adm-cell-none">—</span>
+                      ) : u.isDeleted ? (
+                        <div className="adm-cell-actions">
+                          <button type="button" className="adm-act-btn unblock" disabled={busy} onClick={() => restore(u)}>
+                            <RotateCcw size={15} /> Восстановить
+                          </button>
+                        </div>
                       ) : (
                         <div className="adm-cell-actions">
                           {u.role === 'Performer' && (
@@ -518,6 +552,9 @@ function UsersPanel({ onAuthError }) {
                           >
                             {u.isBlocked ? <CircleCheck size={15} /> : <Ban size={15} />}
                             {u.isBlocked ? 'Разблокировать' : 'Заблокировать'}
+                          </button>
+                          <button type="button" className="adm-act-btn block" disabled={busy} onClick={() => setRemoveUser(u)}>
+                            <Trash2 size={15} /> Удалить
                           </button>
                         </div>
                       )}
@@ -541,7 +578,19 @@ function UsersPanel({ onAuthError }) {
         <span>Всего пользователей: <b>{num(data.total)}</b></span>
         <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
       </div>
-    {docsUser && (
+      {removeUser && (
+        <ReasonModal
+          title={`Удалить: ${removeUser.fullName}`}
+          text={removeUser.role === 'Performer'
+            ? 'Мастер потеряет доступ к аккаунту и пропадёт из каталога. Данные сохранятся, удаление можно отменить во вкладке «Удалённые».'
+            : 'Пользователь потеряет доступ к аккаунту. Данные сохранятся, удаление можно отменить во вкладке «Удалённые».'}
+          presets={['Мошенничество', 'Нарушение правил сервиса', 'Спам', 'По просьбе пользователя']}
+          confirmLabel="Удалить"
+          onConfirm={confirmDelete}
+          onClose={() => setRemoveUser(null)}
+        />
+      )}
+      {docsUser && (
         <DocumentsModal
           user={docsUser}
           busy={busyId === docsUser.id}

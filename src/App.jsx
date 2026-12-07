@@ -15,8 +15,10 @@ import RequestsPage from './pages/client/RequestsPage'
 import CabinetLayout from './components/layout/CabinetLayout'
 import AdminLayout from './components/admin/AdminLayout'
 import AdminPage from './pages/admin/AdminPage'
+import AdminInbox from './pages/admin/AdminInbox'
 import AdminCategories from './pages/admin/AdminCategories'
 import AdminReviews from './pages/admin/AdminReviews'
+import AdminMessages from './pages/admin/AdminMessages'
 import AdminStats from './pages/admin/AdminStats'
 import AdminComplaints from './pages/admin/AdminComplaints'
 import AdminAudit from './pages/admin/AdminAudit'
@@ -118,9 +120,11 @@ export default function App() {
               </ProtectedRoute>
             }
           >
+            <Route path="inbox" element={<AdminInbox />} />
             <Route index element={<AdminPage />} />
             <Route path="categories" element={<AdminCategories />} />
             <Route path="reviews" element={<AdminReviews />} />
+            <Route path="messages" element={<AdminMessages />} />
             <Route path="complaints" element={<AdminComplaints />} />
             <Route path="audit" element={<AdminAudit />} />
             <Route path="stats" element={<AdminStats />} />

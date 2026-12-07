@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { CircleAlert, Eye, EyeOff, Star } from 'lucide-react'
-import { getAdminReviews, hideReview, showReview } from '../../api/admin'
+import { CircleAlert, Eye, EyeOff, MessageSquareOff, Star, Trash2 } from 'lucide-react'
+import { deleteReview, deleteReviewReplyAdmin, getAdminReviews, hideReview, showReview } from '../../api/admin'
 import { useToast } from '../../context/ToastContext'
 import { useAuthGuard } from '../../utils/useAuthGuard'
 import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import Pagination from '../../components/common/Pagination'
+import ReasonModal from '../../components/common/ReasonModal'
 import Select from '../../components/common/Select'
 import { ReviewPhotos, ReviewReply } from '../../components/feedback/ReviewExtras'
 import './AdminPage.css'
@@ -44,6 +45,7 @@ export default function AdminReviews() {
   const [page, setPage] = useState(1)
   const [reload, setReload] = useState(0)
   const [busyId, setBusyId] = useState(null)
+  const [removal, setRemoval] = useState(null) // { review, kind: 'review' | 'reply' }
   const [data, setData] = useState({ key: null, items: [], total: 0, totalPages: 0, error: '' })
 
   const key = `${filter}|${page}|${reload}`
@@ -93,6 +95,25 @@ export default function AdminReviews() {
       if (!onAuthError(err)) show(err?.error ?? 'Не удалось выполнить действие', 'error')
     } finally {
       setBusyId(null)
+    }
+  }
+
+  async function confirmRemoval(reason) {
+    const { review, kind } = removal
+    try {
+      if (kind === 'reply') {
+        const updated = await deleteReviewReplyAdmin(review.id, reason)
+        setData((d) => ({ ...d, items: d.items.map((r) => (r.id === updated.id ? updated : r)) }))
+        show('Ответ мастера удалён')
+      } else {
+        await deleteReview(review.id, reason)
+        show('Отзыв удалён')
+        if (data.items.length === 1 && page > 1) setPage(page - 1)
+        else setReload((r) => r + 1)
+      }
+      setRemoval(null)
+    } catch (err) {
+      if (!onAuthError(err)) show(err?.error ?? 'Не удалось выполнить действие', 'error')
     }
   }
 
@@ -158,6 +179,16 @@ export default function AdminReviews() {
                         {r.isHidden ? <Eye size={15} /> : <EyeOff size={15} />}
                         {r.isHidden ? 'Показать' : 'Скрыть'}
                       </button>
+                      {r.replyText && (
+                        <button type="button" className="adm-act-btn block" disabled={busyId === r.id}
+                          onClick={() => setRemoval({ review: r, kind: 'reply' })}>
+                          <MessageSquareOff size={15} /> Удалить ответ
+                        </button>
+                      )}
+                      <button type="button" className="adm-act-btn block" disabled={busyId === r.id}
+                        onClick={() => setRemoval({ review: r, kind: 'review' })}>
+                        <Trash2 size={15} /> Удалить
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -178,6 +209,19 @@ export default function AdminReviews() {
           <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
         </div>
       </section>
+
+      {removal && (
+        <ReasonModal
+          title={removal.kind === 'reply' ? 'Удалить ответ мастера' : 'Удалить отзыв'}
+          text={removal.kind === 'reply'
+            ? 'Ответ мастера пропадёт с сайта. Мастер получит уведомление с причиной.'
+            : 'Отзыв будет удалён безвозвратно, рейтинг пересчитается. Клиент получит уведомление с причиной и сможет оставить новый отзыв. Чтобы просто убрать отзыв с сайта, используйте «Скрыть».'}
+          presets={['Оскорбления', 'Спам или реклама', 'Ложная информация', 'Нарушение правил сервиса']}
+          confirmLabel="Удалить"
+          onConfirm={confirmRemoval}
+          onClose={() => setRemoval(null)}
+        />
+      )}
     </div>
   )
 }

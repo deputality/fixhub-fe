@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleAlert, CircleCheck, CircleX, Star } from 'lucide-react'
-import { getAdminComplaints, rejectComplaint, resolveComplaint } from '../../api/admin'
+import { CircleAlert, CircleCheck, CircleX, Star, Trash2 } from 'lucide-react'
+import { deleteComplaint, getAdminComplaints, rejectComplaint, resolveComplaint } from '../../api/admin'
 import { useToast } from '../../context/ToastContext'
 import { useAuthGuard } from '../../utils/useAuthGuard'
 import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import Modal from '../../components/common/Modal'
 import Pagination from '../../components/common/Pagination'
+import ReasonModal from '../../components/common/ReasonModal'
 import Select from '../../components/common/Select'
 import '../../components/feedback/Complaint.css'
 import './AdminPage.css'
@@ -120,6 +121,7 @@ export default function AdminComplaints() {
   const [reload, setReload] = useState(0)
   const [decision, setDecision] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [removing, setRemoving] = useState(null)
   const [data, setData] = useState({ key: null, items: [], total: 0, totalPages: 0, error: '' })
 
   const key = `${filter}|${page}|${reload}`
@@ -167,6 +169,18 @@ export default function AdminComplaints() {
       if (!onAuthError(err)) show(err?.error ?? 'Не удалось выполнить действие', 'error')
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function confirmDelete(reason) {
+    try {
+      await deleteComplaint(removing.id, reason)
+      show('Жалоба удалена')
+      setRemoving(null)
+      if (data.items.length === 1 && page > 1) setPage(page - 1)
+      else setReload((r) => r + 1)
+    } catch (err) {
+      if (!onAuthError(err)) show(err?.error ?? 'Не удалось выполнить действие', 'error')
     }
   }
 
@@ -235,11 +249,21 @@ export default function AdminComplaints() {
                       <button type="button" className="adm-act-btn unverify" onClick={() => setDecision({ complaint: c, mode: 'reject' })}>
                         <CircleX size={15} /> Отклонить
                       </button>
+                      <button type="button" className="adm-act-btn block" onClick={() => setRemoving(c)}>
+                        <Trash2 size={15} /> Удалить
+                      </button>
                     </div>
                   ) : (
-                    <p className="as-complaint-result">
-                      Рассмотрена {c.resolvedAt ? formatDateTime(c.resolvedAt) : ''}{c.resolution ? `: ${c.resolution}` : ''}
-                    </p>
+                    <>
+                      <p className="as-complaint-result">
+                        Рассмотрена {c.resolvedAt ? formatDateTime(c.resolvedAt) : ''}{c.resolution ? `: ${c.resolution}` : ''}
+                      </p>
+                      <div className="as-complaint-actions">
+                        <button type="button" className="adm-act-btn block" onClick={() => setRemoving(c)}>
+                          <Trash2 size={15} /> Удалить
+                        </button>
+                      </div>
+                    </>
                   )}
                 </article>
               )
@@ -259,6 +283,17 @@ export default function AdminComplaints() {
           <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
         </div>
       </section>
+
+      {removing && (
+        <ReasonModal
+          title={`Удалить жалобу №${removing.id}`}
+          text="Жалоба будет удалена из списка. Действие попадёт в журнал."
+          presets={['Спам', 'Дубликат', 'Тестовая жалоба']}
+          confirmLabel="Удалить"
+          onConfirm={confirmDelete}
+          onClose={() => setRemoving(null)}
+        />
+      )}
 
       {decision && (
         <DecisionModal

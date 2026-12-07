@@ -66,8 +66,15 @@ export default function AdminInbox() {
 
   useEffect(() => {
     let cancelled = false
-    getAdminUsers({ verificationPending: true, hasDocuments: true, page: 1, pageSize: LIMIT })
-      .then((r) => { if (!cancelled) setMasters({ status: 'ready', items: r.items, total: r.totalCount, error: '' }) })
+    getAdminUsers({ role: 'Performer', isVerified: false, isBlocked: false, verificationPending: true, hasDocuments: true, page: 1, pageSize: 50 })
+      .then((r) => {
+        if (cancelled) return
+        // подстраховка на случай, если сервер не применил фильтры: во входящих только те, кто правда ждёт проверки
+        const waiting = r.items.filter((u) => u.role === 'Performer' && !u.isVerified && !u.isBlocked && !u.isDeleted
+          && !u.verificationRejectedAt && u.documentsCount > 0)
+        const total = waiting.length === r.items.length ? r.totalCount : waiting.length
+        setMasters({ status: 'ready', items: waiting.slice(0, LIMIT), total, error: '' })
+      })
       .catch((err) => {
         if (cancelled || onAuthError(err)) return
         setMasters({ status: 'error', items: [], total: 0, error: err?.error ?? 'Не удалось загрузить мастеров' })
@@ -203,7 +210,7 @@ export default function AdminInbox() {
                   </div>
 
                   <div className="as-complaint-actions">
-                    <button type="button" className="adm-act-btn unverify" onClick={() => setDocsUser(u)}>
+                    <button type="button" className="adm-act-btn docs" onClick={() => setDocsUser(u)}>
                       <FileText size={15} /> Документы
                     </button>
                     <button type="button" className="adm-act-btn verify" disabled={busy} onClick={() => perform('verify', [u])}>
@@ -263,7 +270,7 @@ export default function AdminInbox() {
                   <button type="button" className="adm-act-btn verify" onClick={() => setDecision({ complaint: c, mode: 'resolve' })}>
                     <CircleCheck size={15} /> Принять
                   </button>
-                  <button type="button" className="adm-act-btn unverify" onClick={() => setDecision({ complaint: c, mode: 'reject' })}>
+                  <button type="button" className="adm-act-btn dismiss" onClick={() => setDecision({ complaint: c, mode: 'reject' })}>
                     <CircleX size={15} /> Отклонить
                   </button>
                 </div>

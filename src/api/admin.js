@@ -52,6 +52,12 @@ export const hideReview = (id) => api(`/api/admin/reviews/${id}/hide`, { method:
 
 export const showReview = (id) => api(`/api/admin/reviews/${id}/show`, { method: 'POST' })
 
+// удаление отзыва насовсем; reason обязателен, клиент получит его в уведомлении
+export const deleteReview = (id, reason) => api(`/api/admin/reviews/${id}`, { method: 'DELETE', body: { reason } })
+
+// удаление публичного ответа мастера на отзыв
+export const deleteReviewReplyAdmin = (id, reason) => api(`/api/admin/reviews/${id}/reply`, { method: 'DELETE', body: { reason } })
+
 // все категории, включая скрытые, с числом услуг и исполнителей
 export const getAdminCategories = () => api('/api/admin/categories')
 
@@ -89,9 +95,30 @@ export const getComplaintsCount = () => api('/api/admin/complaints/count')
 // body: { note, hideReview, blockPerformer }
 export const resolveComplaint = (id, body) => api(`/api/admin/complaints/${id}/resolve`, { method: 'POST', body })
 
+// удаление жалобы из списка
+export const deleteComplaint = (id, reason) => api(`/api/admin/complaints/${id}`, { method: 'DELETE', body: { reason } })
+
 // body: { note }
 export const rejectComplaint = (id, body) => api(`/api/admin/complaints/${id}/reject`, { method: 'POST', body })
 
 // ---------- документы мастера для проверки
 
 export const getUserDocuments = (userId) => api(`/api/admin/users/${userId}/documents`)
+
+// ---------- сообщения в чатах заказов
+
+// список чатов: по одному на заказ; search: имя, текст или номер заказа
+export function getAdminChats({ search, page, pageSize }) {
+  const qs = new URLSearchParams({ page, pageSize })
+  if (search) qs.set('search', search)
+  return api(`/api/admin/chats?${qs}`)
+}
+
+// вся переписка по заказу
+export const getAdminChat = (orderId) => api(`/api/admin/chats/${orderId}`)
+
+// удалить чат целиком
+export const deleteChat = (orderId, reason) => api(`/api/admin/chats/${orderId}`, { method: 'DELETE', body: { reason } })
+
+// удалить одно сообщение
+export const deleteMessage = (id, reason) => api(`/api/admin/messages/${id}`, { method: 'DELETE', body: { reason } })

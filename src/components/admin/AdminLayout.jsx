@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ChartColumn, Flag, History, Inbox, LayoutGrid, LogOut, Menu, Settings, Star, Users } from 'lucide-react'
+import { ChartColumn, Flag, History, Inbox, LayoutGrid, LogOut, Menu, MessageSquare, Settings, Star, Users } from 'lucide-react'
 import { getAdminUsers, getComplaintsCount } from '../../api/admin'
 import { useAuth } from '../../context/AuthContext'
 import NotificationsBell from '../layout/NotificationsBell'
@@ -14,6 +14,7 @@ const NAV = [
   { to: '/admin', label: 'Пользователи', icon: Users, end: true },
   { to: '/admin/categories', label: 'Категории', icon: LayoutGrid },
   { to: '/admin/reviews', label: 'Отзывы', icon: Star },
+  { to: '/admin/messages', label: 'Чаты', icon: MessageSquare },
   { to: '/admin/complaints', label: 'Жалобы', icon: Flag, badge: true },
   { to: '/admin/audit', label: 'Журнал', icon: History },
   { to: '/admin/stats', label: 'Статистика', icon: ChartColumn },
