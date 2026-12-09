@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import {
   Check, ChevronRight, ClipboardList, Clock, MapPin, MessageCircle, Phone, User, Wrench,
 } from 'lucide-react'
+import { burstConfetti } from '../../utils/humanFx'
 import './OrderSentPage.css'
 
 const UNITS = { Hour: 'час', Piece: 'шт.' }
@@ -34,6 +36,11 @@ function Thumb({ photo, color }) {
 
 export default function OrderSentPage() {
   const { state } = useLocation()
+
+  // один раз при показе страницы с данными заказа
+  useEffect(() => {
+    if (state?.orders?.length) burstConfetti()
+  }, [state])
 
   // страницу открыли напрямую или обновили: данных об оформлении уже нет
   if (!state?.orders?.length) return <Navigate to="/orders" replace />

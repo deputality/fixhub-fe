@@ -1,0 +1,282 @@
+/* ===== «живой» слой: кабинеты мастера, клиента и админка в языке каталога =====
+   Каталог тёплый и живой (плавающие пятна, пружинные карточки, рукописные подписи Caveat), а кабинеты были
+   стерильной «приборной панелью». Этот файл возвращает им характер, но без «нейросетевых» приёмов
+   (неон, стекло, фиолетовые свечения): всё построено на ручных деталях.
+
+   Приёмы:
+   · маркер-подчёркивание и жёлтый «маркер» под именем: как будто нарисовано от руки;
+   · рукописные подписи (Caveat) под цифрами и пометка на главной;
+   · «ручные» радиусы (--blob) у выбранного пункта меню и значков, наклонённые «наклейки» статусов;
+   · жёсткая смещённая тень вместо мягкого свечения у выбранного (вырезано из бумаги);
+   · штриховые разделители, как в карточках каталога;
+   · тёплое зерно бумаги и медленно дрейфующие пятна фона;
+   · пружинные подъёмы карточек, прожектор за курсором, волна на кнопках, счётчики цифр.
+
+   Только токены и color-mix от них: тёмная тема работает без отдельных правил.
+   Селекторы начинаются с html .pf / .adm / .cab: они сильнее файлов страниц и не зависят от порядка сборки.
+   Подключать самым последним. */
+
+html {
+  --blob: 16px 20px 14px 22px / 20px 14px 22px 16px;
+  --hand: 'Caveat', 'Segoe Script', cursive;
+  --paper-sh: 0 1px 2px color-mix(in srgb, var(--ink-bg) 6%, transparent), 0 8px 22px color-mix(in srgb, var(--sun) 9%, transparent);
+  --paper-sh-hover: 0 3px 6px color-mix(in srgb, var(--ink-bg) 7%, transparent), 0 18px 38px color-mix(in srgb, var(--sun) 20%, transparent);
+  --cut: 3px 3px 0 color-mix(in srgb, var(--sun) 55%, transparent);
+}
+/* палитра кабинетов: белый, серый и оттенки синего (небесный, лазурный, глубокий, тёмно-синий) */
+html {
+  --sky: #7db3e8;
+  --azure: #2f6fd6;
+  --deep: #0b3b94;
+  --navy: #0b1f6b;
+  --sun: var(--sky);     /* мягкие подложки и подсветка */
+  --mint: var(--sky);
+  --coral: var(--azure); /* акценты: иконка выбранного пункта, рукописная пометка */
+}
+html:has(.pf, .adm, .cab) { --bg: #f1f4f9; }
+html[data-theme="dark"]:has(.pf, .adm, .cab) { --bg: #0b0f19; }
+
+/* ---------- атмосфера: пятна света и бумажное зерно ---------- */
+html body:has(.pf, .adm, .cab) #root { position: relative; z-index: 1; }
+html body:has(.pf, .adm, .cab)::before {
+  content: ''; position: fixed; inset: -4%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(540px 380px at 10% 8%, color-mix(in srgb, var(--sun) 20%, transparent), transparent 70%),
+    radial-gradient(480px 360px at 94% 6%, color-mix(in srgb, var(--mint) 16%, transparent), transparent 70%),
+    radial-gradient(460px 340px at 72% 98%, color-mix(in srgb, var(--coral) 12%, transparent), transparent 70%);
+  animation: fx-aurora 24s ease-in-out infinite alternate;
+}
+html[data-theme="dark"] body:has(.pf, .adm, .cab)::before { opacity: .6; }
+@keyframes fx-aurora {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-2.5%, 3%, 0) scale(1.08); }
+}
+html body:has(.pf, .adm, .cab)::after {
+  content: ''; position: fixed; inset: 0; z-index: var(--z-toast); pointer-events: none; opacity: .05; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body:has(.pf, .adm, .cab)::after { opacity: .07; mix-blend-mode: screen; filter: invert(1); }
+
+/* ---------- заголовки ---------- */
+html .adm .admin-head p { margin-top: 8px; }
+
+/* жёлтый маркер под именем в приветствии */
+html .hand-mark { position: relative; z-index: 0; white-space: nowrap; }
+html .hand-mark::before {
+  content: ''; position: absolute; z-index: -1; left: -7px; right: -7px; bottom: .02em; height: .52em; border-radius: var(--blob);
+  background: color-mix(in srgb, var(--sky) 55%, transparent);
+  transform: rotate(-1.4deg) scaleX(0); transform-origin: left center; animation: fx-mark .75s var(--ease-out) .5s forwards;
+}
+@keyframes fx-mark { to { transform: rotate(-1.4deg) scaleX(1); } }
+
+/* рукописная пометка на главной */
+html .hand-note {
+  display: flex; align-items: flex-end; gap: 6px; margin: -4px 0 16px; font: 600 26px/1.1 var(--hand); color: var(--coral);
+  transform: rotate(-1.2deg); transform-origin: left center; animation: fx-note .8s var(--spring) .75s backwards;
+}
+html .hand-note svg { flex-shrink: 0; width: 44px; height: 30px; margin-bottom: -8px; overflow: visible; }
+html .hand-note svg path { stroke-dasharray: 90; stroke-dashoffset: 90; animation: fx-stroke .9s var(--ease-out) 1.1s forwards; }
+@keyframes fx-note { from { opacity: 0; transform: translateX(-14px) rotate(-5deg); } to { opacity: 1; transform: rotate(-1.2deg); } }
+@keyframes fx-stroke { to { stroke-dashoffset: 0; } }
+
+/* ---------- карточки: бумажная тень, подъём пружиной, прожектор за курсором ---------- */
+html .pf .pf-stat, html .adm .adm-stat, html .pf .rq-card, html .cab .prof-card, html .pf .prof-card {
+  position: relative; border-color: var(--line); box-shadow: var(--paper-sh);
+  transition: transform .45s var(--spring), box-shadow .35s, border-color .3s;
+  animation: card-in .65s var(--ease-out) backwards;
+}
+html .pf .pf-panel, html .adm .adm-panel, html .cab .ord-panel, html .cab .cart-panel, html .pf .prof-head, html .cab .prof-head {
+  border-color: var(--line); box-shadow: var(--paper-sh); animation: card-in .65s var(--ease-out) .08s backwards;
+}
+html .pf .pf-stats > :nth-child(2), html .adm .adm-stats > :nth-child(2) { animation-delay: .07s; }
+html .pf .pf-stats > :nth-child(3), html .adm .adm-stats > :nth-child(3) { animation-delay: .14s; }
+html .adm .adm-stats > :nth-child(4) { animation-delay: .21s; }
+
+html .pf .pf-stat::after, html .adm .adm-stat::after, html .pf .rq-card::after, html .cab .prof-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--sun) 18%, transparent), transparent 72%);
+}
+@media (hover: hover) {
+  html .pf .pf-stat:hover, html .adm .adm-stat:hover, html .pf .rq-card:hover {
+    transform: translateY(-5px) rotate(-.35deg); box-shadow: var(--paper-sh-hover); border-color: color-mix(in srgb, var(--sun) 55%, var(--line));
+  }
+  html .pf .pf-stat:hover::after, html .adm .adm-stat:hover::after, html .pf .rq-card:hover::after, html .cab .prof-card:hover::after { opacity: 1; }
+}
+
+/* значки статистики: «ручной» контур, на наведении покачиваются */
+html .pf .pf-stat-icon, html .adm .adm-stat-icon { border-radius: var(--blob); transition: transform .5s var(--spring); }
+@media (hover: hover) {
+  html .pf .pf-stat:hover .pf-stat-icon, html .adm .adm-stat:hover .adm-stat-icon { transform: rotate(-9deg) scale(1.12); }
+}
+html .pf .pf-stat-note, html .adm .adm-stat-note { font: 600 17px/1.15 var(--hand); letter-spacing: .01em; color: var(--text-muted); }
+html .pf .pf-stat-value, html .adm .adm-stat-value { font-variant-numeric: tabular-nums; }
+
+/* ---------- вкладки и фильтры: пружина и «вырезанная» наклейка ---------- */
+html .pf .pf-tab-pill { transition-duration: .5s; transition-timing-function: var(--spring); border-radius: var(--blob); }
+html .pf .pf-tab-dot, html .pf .pf-badge, html .adm .adm-badge { animation: pop .45s var(--spring), fx-ping 2.6s ease-out 1.2s infinite; }
+@keyframes fx-ping {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 45%, transparent); }
+  60%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+html .pf .pf-chip, html .pf .ord-chip, html .cab .ord-chip, html .adm .adm-tab, html .adm .adm-period button {
+  transition: transform .35s var(--spring), background .15s, color .15s, border-color .15s, box-shadow .2s;
+}
+@media (hover: hover) {
+  html .pf .pf-chip:hover:not(.active), html .pf .ord-chip:hover:not(.active), html .cab .ord-chip:hover:not(.active), html .adm .adm-tab:hover:not(.active) {
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+}
+html .pf .pf-chip.active, html .pf .ord-chip.active, html .cab .ord-chip.active, html .adm .adm-tab.active {
+  transform: rotate(-1deg); box-shadow: var(--cut);
+}
+
+/* ---------- боковое меню мастера и клиента: выбранный пункт как вырезанная наклейка ---------- */
+html .pf .pf-nav a, html .cab .cab-side a, html .cab .cab-side button { position: relative; transition: transform .35s var(--spring), background .15s, color .15s, box-shadow .2s; }
+html .pf .pf-nav svg, html .cab .cab-side svg { transition: transform .4s var(--spring), color .15s; }
+@media (hover: hover) {
+  html .pf .pf-nav a:hover, html .cab .cab-side a:hover, html .cab .cab-side button:hover { transform: translateX(4px); }
+  html .pf .pf-nav a:hover svg, html .cab .cab-side a:hover svg { transform: rotate(-10deg) scale(1.12); }
+}
+html .pf .pf-nav a.active, html .cab .cab-side a.active {
+  border-radius: var(--blob); transform: rotate(-.6deg);
+  background: color-mix(in srgb, var(--sun) 22%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sun) 50%, var(--line)), var(--cut);
+}
+html .pf .pf-nav a.active svg, html .cab .cab-side a.active svg { color: var(--coral); animation: fx-wiggle .7s var(--spring); }
+@keyframes fx-wiggle { 0% { transform: rotate(-24deg) scale(.8); } 100% { transform: none; } }
+html .pf .pf-me .avatar, html .pf .pf-me img { transition: transform .5s var(--spring); }
+@media (hover: hover) { html .pf .pf-me:hover .avatar, html .pf .pf-me:hover img { transform: rotate(-6deg) scale(1.06); } }
+
+/* ---------- админка: тёмное меню с точечной сеткой, выбранный пункт-наклейка ---------- */
+html .adm .adm-side {
+  background-color: var(--navy);
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, #fff 7%, transparent) 1px, transparent 1.5px),
+    radial-gradient(260px 220px at 0% 100%, color-mix(in srgb, var(--azure) 45%, transparent), transparent 75%);
+  background-size: 18px 18px, 100% 100%;
+}
+html .adm .adm-side a, html .adm .adm-side button { transition: transform .35s var(--spring), background .15s, color .15s, box-shadow .2s; }
+html .adm .adm-side svg { transition: transform .4s var(--spring), opacity .15s; }
+@media (hover: hover) {
+  html .adm .adm-side a:hover, html .adm .adm-side button:hover { transform: translateX(4px); }
+  html .adm .adm-side a:hover svg, html .adm .adm-side button:hover svg { transform: rotate(-10deg) scale(1.12); }
+  html .adm .adm-logo:hover { transform: rotate(-2deg) scale(1.04); opacity: 1; }
+}
+html .adm .adm-logo { transition: transform .45s var(--spring), opacity .2s; }
+html .adm .adm-side a.active {
+  border-radius: var(--blob); transform: rotate(-.6deg);
+  background: color-mix(in srgb, var(--sun) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sun) 50%, transparent), 3px 3px 0 color-mix(in srgb, var(--sun) 45%, transparent);
+}
+html .adm .adm-side a.active svg { color: var(--sun); opacity: 1; animation: fx-wiggle .7s var(--spring); }
+html .adm .adm-user { transition: transform .4s var(--spring), background .15s, border-color .15s; }
+@media (hover: hover) { html .adm .adm-user:hover { transform: translateY(-2px) rotate(-.8deg); } }
+html .adm .adm-avatar { border-radius: var(--blob); }
+
+/* ---------- строки: штрих-разделители, подсветка и метка слева, появление по очереди ---------- */
+html .pf .pf-order:not(:last-child), html .pf .pf-service:not(:last-child), html .cab .ord-row:not(:last-child) { border-bottom: 1px dashed var(--line); }
+html .pf .pf-order, html .pf .pf-service, html .pf .pf-review, html .cab .ord-row, html .pf .rq-card {
+  animation: fx-row .55s var(--ease-out) backwards; transition: background .15s, box-shadow .2s, opacity .25s;
+}
+html .pf :is(.pf-order, .pf-service, .pf-review, .rq-card):nth-child(2), html .cab .ord-row:nth-child(2) { animation-delay: .06s; }
+html .pf :is(.pf-order, .pf-service, .pf-review, .rq-card):nth-child(3), html .cab .ord-row:nth-child(3) { animation-delay: .12s; }
+html .pf :is(.pf-order, .pf-service, .pf-review, .rq-card):nth-child(4), html .cab .ord-row:nth-child(4) { animation-delay: .18s; }
+html .pf :is(.pf-order, .pf-service, .pf-review, .rq-card):nth-child(n+5), html .cab .ord-row:nth-child(n+5) { animation-delay: .24s; }
+@keyframes fx-row { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+html .pf .pf-order:hover, html .pf .pf-service:hover, html .cab .ord-row:hover {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--sun) 12%, transparent), transparent 70%);
+  box-shadow: inset 3px 0 0 var(--sun);
+}
+html .pf .pf-order-icon, html .pf .pf-service-photo { transition: transform .5s var(--spring); }
+@media (hover: hover) {
+  html .pf .pf-order:hover .pf-order-icon { transform: rotate(-8deg) scale(1.08); }
+  html .pf .pf-service:hover .pf-service-photo { transform: rotate(-2deg) scale(1.04); }
+}
+html .pf .pf-order-icon { border-radius: var(--blob); }
+html .pf .pf-order-sum, html .pf .pf-service-price, html .cab .ord-row b { font-weight: 800; letter-spacing: -.01em; }
+
+/* таблицы админки */
+html .adm .adm-table td { border-bottom: 1px dashed var(--line); }
+html .adm .adm-table tbody tr { transition: background .15s; }
+html .adm .adm-table tbody td:first-child { transition: box-shadow .15s; }
+html .adm .adm-table tbody tr:hover { background: color-mix(in srgb, var(--sun) 9%, transparent); }
+html .adm .adm-table tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--sun); }
+html .adm .adm-panel-foot, html .adm .adm-panel-head { border-color: var(--line); }
+html .adm .adm-panel-foot { border-top-style: dashed; }
+html .adm .adm-table tbody tr:nth-child(-n+8) { animation: fx-row .5s var(--ease-out) backwards; }
+html .adm .adm-table tbody tr:nth-child(2) { animation-delay: .04s; }
+html .adm .adm-table tbody tr:nth-child(3) { animation-delay: .08s; }
+html .adm .adm-table tbody tr:nth-child(4) { animation-delay: .12s; }
+html .adm .adm-table tbody tr:nth-child(5) { animation-delay: .16s; }
+html .adm .adm-table tbody tr:nth-child(n+6) { animation-delay: .2s; }
+
+/* ---------- статусы: «наклейки» с живой точкой ---------- */
+html .pf .pf-status, html .cab .ord-status, html .adm .adm-pill {
+  transform: rotate(-1.6deg); transition: transform .4s var(--spring);
+}
+@media (hover: hover) {
+  html .pf .pf-order:hover .pf-status, html .cab .ord-row:hover .ord-status { transform: rotate(0) scale(1.06); }
+}
+html .pf .pf-st-new::before, html .cab .ord-st-new::before, html .pf .pf-st-progress::before, html .cab .ord-st-progress::before {
+  animation: fx-dot 2.2s ease-out infinite;
+}
+@keyframes fx-dot {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--s) 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+
+/* ---------- кнопки: волна от касания ---------- */
+html .ord-btn, html .pf .pf-icon-btn { position: relative; overflow: hidden; }
+html .fx-ripple {
+  position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; pointer-events: none;
+  background: color-mix(in srgb, currentColor 32%, transparent); transform: scale(0); animation: fx-ripple .65s var(--ease-out) forwards;
+}
+@keyframes fx-ripple { to { transform: scale(28); opacity: 0; } }
+
+/* ---------- пустые состояния и мелочи ---------- */
+html .empty > svg { animation: fx-bob 4.5s ease-in-out infinite; }
+@keyframes fx-bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+html .pf .pf-rating-pill { transform: rotate(-1deg); }
+html .pf .pf-stars svg { transition: transform .4s var(--spring); }
+@media (hover: hover) { html .pf .pf-stat:hover .pf-stars svg { transform: rotate(-12deg) scale(1.2); } }
+html .pf .pf-stat:hover .pf-stars svg:nth-child(2) { transition-delay: .04s; }
+html .pf .pf-stat:hover .pf-stars svg:nth-child(3) { transition-delay: .08s; }
+html .pf .pf-stat:hover .pf-stars svg:nth-child(4) { transition-delay: .12s; }
+html .pf .pf-stat:hover .pf-stars svg:nth-child(5) { transition-delay: .16s; }
+html ::selection { background: color-mix(in srgb, var(--sky) 45%, transparent); }
+
+/* ---------- телефон: без наклонов и подъёмов, только лёгкая подача ---------- */
+@media (max-width: 700px) {
+  html .hand-note { font-size: 22px; }
+  html .pf .pf-nav a.active, html .cab .cab-side a.active, html .adm .adm-side a.active { transform: none; }
+}
+
+/* ---------- кто просил меньше движения: оставляем только цвет ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html body:has(.pf, .adm, .cab)::before { animation: none; }
+  html .hand-mark::before { animation: none; transform: rotate(-1.4deg); }
+  html .hand-note svg path { animation: none; stroke-dashoffset: 0; }
+  html .pf *, html .adm *, html .cab *, html .pf *::before, html .adm *::before, html .cab *::before, html .pf *::after, html .adm *::after, html .cab *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* метка у края выбранного пункта админки в цвет наклейки */
+html .adm .adm-side a.active::before { background: var(--sun); }
+
+/* конфетти и полоска прогресса прокрутки */
+.fx-progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: var(--z-toast); pointer-events: none;
+  transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, var(--blue), #7c3aed); transition: transform .12s linear; }
+.fx-confetti { position: fixed; left: 50%; top: 38%; width: 0; height: 0; z-index: var(--z-toast); pointer-events: none; }
+.fx-confetti i { position: absolute; width: 9px; height: 14px; border-radius: 2px; opacity: 0;
+  animation: fx-confetti 2s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes fx-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 520px)) rotate(var(--rot)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-progress { display: none; }
+  .card:hover { transform: none; }
+}
