@@ -65,15 +65,21 @@
 .os-buttons { display: flex; gap: 12px; flex-wrap: wrap; clear: both; }
 .os-buttons .btn { min-width: 190px; padding: 0 28px; font-size: 16px; }
 
-@media (max-width: 1000px) {
+/* Страница живёт внутри кабинета с боковым меню, поэтому ширину смотрим у самой страницы, а не у окна */
+.os { container: os / inline-size; }
+@container os (max-width: 900px) {
   .os-grid { grid-template-columns: minmax(0, 1fr); }
-  .os-steps { grid-template-columns: minmax(0, 1fr); }
+  .os-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
-@media (max-width: 640px) {
+@container os (max-width: 700px) {
+  .os-steps { grid-template-columns: minmax(0, 1fr); }
+  .os-side { grid-template-columns: minmax(0, 1fr); }
+}
+@container os (max-width: 560px) {
   .os-head { flex-direction: column; align-items: flex-start; }
   .os-head h1 { font-size: 30px; }
   .os-list li { grid-template-columns: 64px minmax(0, 1fr); }
   .os-photo { width: 64px; height: 64px; }
-  .os-right { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+  .os-right { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
   .os-buttons .btn { flex: 1; min-width: 0; }
 }
