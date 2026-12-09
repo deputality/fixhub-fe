@@ -265,6 +265,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .toast-success > svg:first-child { color: #4ade80; }
 .toast-error > svg:first-child { color: #f87171; }
 .toast-info > svg:first-child { color: #60a5fa; }
+.toast-warning > svg:first-child { color: #fbbf24; }
 .toast-close { display: flex; padding: 4px; background: none; border: none; color: var(--text-faint); cursor: pointer;
   border-radius: var(--r-sm); transition: color .2s, background .2s; }
 .toast-close:hover { color: #fff; background: rgb(var(--surface-rgb) / .12); }
@@ -274,6 +275,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .toast-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: left;
   background: linear-gradient(90deg, #60a5fa, #818cf8); animation: toast-bar linear forwards; }
 .toast-error .toast-bar { background: #f87171; }
+.toast-warning .toast-bar { background: #fbbf24; }
 @keyframes toast-in { from { opacity: 0; transform: translateX(40px) scale(.95); } to { opacity: 1; transform: none; } }
 @keyframes toast-out { to { opacity: 0; transform: translateX(40px) scale(.95); } }
 @keyframes toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
@@ -505,9 +507,10 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; transition: opacity .25s; }
 .grid.loading { opacity: .5; pointer-events: none; }
 .card { display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--r-lg);
-  box-shadow: var(--sh-sm); animation: card-in .6s var(--ease-out) both;
+  box-shadow: var(--sh-sm); animation: card-in .6s var(--ease-out) backwards;
   transition: transform .35s var(--ease-out), box-shadow .35s, border-color .35s; }
-.card:hover { transform: translateY(-6px); box-shadow: var(--sh-lg); border-color: var(--line-strong); }
+.card:hover { transform: perspective(900px) translateY(-6px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  box-shadow: var(--sh-lg); border-color: var(--line-strong); }
 .card-photo { position: relative; display: flex; align-items: center; justify-content: center; height: 170px; overflow: hidden;
   color: #fff; background: linear-gradient(135deg, var(--cat), color-mix(in srgb, var(--cat) 55%, var(--surface))); }
 .card-photo::after { content: ''; position: absolute; inset: 0; pointer-events: none;

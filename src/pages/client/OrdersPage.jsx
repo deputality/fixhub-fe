@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { CircleAlert, ClipboardList, Phone, RotateCw, Star } from 'lucide-react'
 import { cancelOrder, createReview, getMyOrders, getMyReviews, repeatOrder } from '../../api/orders'
 import { getCart } from '../../api/cart'
-import { getCategories, getService } from '../../api/catalog'
+import { getCategories } from '../../api/catalog'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useToast } from '../../context/ToastContext'
@@ -15,13 +15,16 @@ import ChatButton from '../../components/chat/ChatButton'
 import OrderChat from '../../components/chat/OrderChat'
 import Modal from '../../components/common/Modal'
 import Select from '../../components/common/Select'
-import OrderHistory from '../../components/orders/OrderHistory'
+import OrderTrack from '../../components/orders/OrderTrack'
+import PageHero from '../../components/layout/PageHero'
+import { plural } from '../../utils/plural'
 import PhotoPicker from '../../components/common/PhotoPicker'
 import ReasonModal from '../../components/common/ReasonModal'
 import Pagination from '../../components/common/Pagination'
 import './OrdersPage.css'
 
 const PAGE_SIZE = 6
+const ACTIVE = ['New', 'Confirmed', 'InProgress']
 
 const STATUSES = {
   New: { label: 'Новый', cls: 'ord-st-new' },
@@ -152,7 +155,6 @@ export default function OrdersPage() {
 
   const [state, setState] = useState({ status: 'loading', orders: [], error: '' })
   const [reviewedIds, setReviewedIds] = useState(() => new Set())
-  const [services, setServices] = useState({})
   const [categories, setCategories] = useState([])
 
   const [filter, setFilter] = useState('all')
@@ -172,16 +174,16 @@ export default function OrdersPage() {
   const live = useRef({})
   useEffect(() => { live.current = { logout, navigate, show } })
 
-  // свежие данные для тихого обновления: что уже показано и какие услуги уже подгружены
-  const shown = useRef({ orders: [], services: {} })
+  // свежие данные для тихого обновления: что уже показано
+  const shown = useRef({ orders: [] })
   // после собственной отмены не показываем второе уведомление о том же заказе
   const quietUntil = useRef(0)
-  useEffect(() => { shown.current = { orders: state.orders, services: services } })
+  useEffect(() => { shown.current = { orders: state.orders } })
 
   function handleAuthError(err) {
     if (err?.status !== 401) return false
     live.current.logout()
-    live.current.show('Сессия истекла, войдите снова', 'error')
+    live.current.show('Сессия истекла, войдите снова', 'warning')
     live.current.navigate('/login')
     return true
   }
@@ -194,15 +196,6 @@ export default function OrdersPage() {
         setCategories(cats)
         setReviewedIds(new Set(reviews.map((r) => r.orderItemId)))
         setState({ status: 'ready', orders, error: '' })
-
-        // фото и рейтинг мастера берём из карточки услуги (первая позиция заказа)
-        const ids = [...new Set(orders.map((o) => o.items[0]?.serviceId).filter(Boolean))]
-        Promise.allSettled(ids.map((id) => getService(id))).then((results) => {
-          if (cancelled) return
-          const map = {}
-          results.forEach((r) => { if (r.status === 'fulfilled') map[r.value.id] = r.value })
-          setServices(map)
-        })
       })
       .catch((err) => {
         if (cancelled || handleAuthError(err)) return
@@ -212,7 +205,7 @@ export default function OrdersPage() {
   }, [])
 
   // Заказ принят, выполнен или отменён мастером: страница обновляется сама, без перезагрузки.
-  // Показываем уведомление и подгружаем фото новых мастеров
+  // Показываем уведомление; фото и рейтинг приходят вместе с заказами
   const refreshOrders = useCallback(() => {
     Promise.all([getMyOrders(), getMyReviews().catch(() => null)])
       .then(([orders, reviews]) => {
@@ -228,15 +221,6 @@ export default function OrdersPage() {
 
         setState({ status: 'ready', orders, error: '' })
         if (reviews) setReviewedIds(new Set(reviews.map((r) => r.orderItemId)))
-
-        const missing = [...new Set(orders.map((o) => o.items[0]?.serviceId).filter(Boolean))]
-          .filter((id) => !shown.current.services[id])
-        if (missing.length === 0) return
-        Promise.allSettled(missing.map((id) => getService(id))).then((results) => {
-          const map = {}
-          results.forEach((r) => { if (r.status === 'fulfilled') map[r.value.id] = r.value })
-          setServices((s) => ({ ...s, ...map }))
-        })
       })
       .catch(() => { /* тихое обновление: при сбое остаётся прежний список */ })
   }, [])
@@ -249,9 +233,13 @@ export default function OrdersPage() {
     () => (filter === 'all' ? state.orders : state.orders.filter((o) => o.status === filter)),
     [state.orders, filter],
   )
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  // самый свежий активный заказ показываем крупной карточкой на первой странице, остальные идут строками
+  const featured = useMemo(() => filtered.find((o) => ACTIVE.includes(o.status)) ?? null, [filtered])
+  const rest = useMemo(() => (featured ? filtered.filter((o) => o !== featured) : filtered), [filtered, featured])
+  const totalPages = Math.max(1, Math.ceil(rest.length / PAGE_SIZE))
   const current = Math.min(page, totalPages)
-  const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+  const visible = rest.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+  const showFeatured = featured && current === 1
 
   async function confirmCancel(reason) {
     try {
@@ -299,7 +287,7 @@ export default function OrdersPage() {
     return (
       <>
         <ChatButton count={unread[order.id]} onClick={() => setChatOrder(order)} />
-        {order.status === 'New' && (
+        {(order.status === 'New' || order.status === 'Confirmed') && (
           <button type="button" className="ord-btn ord-btn-cancel" onClick={() => setCancelTarget(order)}>
             Отменить
           </button>
@@ -328,15 +316,14 @@ export default function OrdersPage() {
 
   function renderRow(order, index) {
     const first = order.items[0]
-    const service = services[first?.serviceId]
-    const meta = resolveCategoryMeta(service?.categoryId, byId)
+    const meta = resolveCategoryMeta(first?.categoryId, byId)
     const Icon = meta.icon
-    const photo = service?.photoUrl || meta.image
+    const photo = first?.photoUrl || meta.image
     const more = order.items.length - 1
     const st = STATUSES[order.status] ?? { label: order.status, cls: '' }
 
     return (
-      <li key={order.id} className="ord-row" style={{ animationDelay: `${index * 50}ms` }}>
+      <li key={order.id} className="ord-row" data-st={order.status} style={{ animationDelay: `${index * 50}ms` }}>
         <div className="ord-service">
           <Link to={first ? `/services/${first.serviceId}` : '#'} className="ord-photo" style={{ '--cat': meta.color }}>
             {photo ? <img src={photo} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none' }} /> : <Icon size={26} />}
@@ -354,7 +341,6 @@ export default function OrdersPage() {
             {order.status === 'Cancelled' && order.cancelReason && (
               <div className="cancel-reason"><b>Причина отмены:</b> {order.cancelReason}</div>
             )}
-            <OrderHistory orderId={order.id} />
           </div>
         </div>
 
@@ -370,11 +356,11 @@ export default function OrdersPage() {
             {!order.performerPhone && order.status === 'New' && (
               <div className="ord-master-hint">Телефон мастера появится после подтверждения заказа</div>
             )}
-            {service?.performerRating != null && (
+            {order.performerRating != null && (
               <div className="ord-master-rate">
                 <Star size={13} fill="#f59e0b" stroke="#f59e0b" />
-                <b>{Number(service.performerRating).toFixed(1)}</b>
-                <i>({service.performerReviewCount})</i>
+                <b>{Number(order.performerRating).toFixed(1)}</b>
+                <i>({order.performerReviewCount})</i>
               </div>
             )}
           </div>
@@ -385,10 +371,74 @@ export default function OrdersPage() {
           <div className="ord-time">{formatTime(order.createdAt)}</div>
         </div>
 
-        <div><span className={`ord-status ${st.cls}`}>{st.label}</span></div>
+        <div className="ord-status-cell"><span className={`ord-status ${st.cls}`}>{st.label}</span></div>
         <div className="ord-sum">{order.totalAmount} BYN</div>
         <div className="ord-actions">{renderActions(order)}</div>
+        <OrderTrack status={order.status} />
       </li>
+    )
+  }
+
+  function renderFeatured(order) {
+    const first = order.items[0]
+    const meta = resolveCategoryMeta(first?.categoryId, byId)
+    const Icon = meta.icon
+    const photo = first?.photoUrl || meta.image
+    const more = order.items.length - 1
+    const st = STATUSES[order.status] ?? { label: order.status, cls: '' }
+    const desiredItem = order.items.find((i) => i.desiredDate)
+    const words = (first?.serviceTitle ?? 'Услуга').split(' ')
+
+    return (
+      <article className="ord-hero" data-st={order.status}>
+        <Link to={first ? `/services/${first.serviceId}` : '#'} className="ord-hero-photo" style={{ '--cat': meta.color }} aria-label={first?.serviceTitle}>
+          {photo ? <img src={photo} alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} /> : <Icon size={56} strokeWidth={1.4} />}
+        </Link>
+        <div className="ord-hero-body">
+          <div className="ord-hero-top">
+            <span className="ord-hero-kicker">Активный заказ № {order.id}</span>
+            <span className={`ord-status ${st.cls}`}>{st.label}</span>
+          </div>
+          <h2 className="ord-hero-title">
+            {words.length > 1 ? <>{words[0]} <b>{words.slice(1).join(' ')}</b></> : <b>{words[0]}</b>}
+          </h2>
+          {first?.comment && <div className="ord-hero-sub">{first.comment}</div>}
+          {more > 0 && <div className="ord-hero-sub">и ещё {more}</div>}
+          {desiredItem && <div className="ord-hero-sub">На {formatDesired(desiredItem.desiredDate, desiredItem.desiredTime)}</div>}
+
+          <OrderTrack status={order.status} large />
+
+          <div className="ord-hero-meta">
+            <div className="ord-master">
+              <span className="avatar">{initials(order.performerName)}</span>
+              <div>
+                <div className="ord-master-name">{order.performerName}</div>
+                {order.performerPhone && (
+                  <a className="ord-master-phone" href={`tel:${order.performerPhone.replace(/[^\d+]/g, '')}`}>
+                    <Phone size={13} /> {order.performerPhone}
+                  </a>
+                )}
+                {!order.performerPhone && order.status === 'New' && (
+                  <div className="ord-master-hint">Телефон мастера появится после подтверждения заказа</div>
+                )}
+                {order.performerRating != null && (
+                  <div className="ord-master-rate">
+                    <Star size={13} fill="#f59e0b" stroke="#f59e0b" />
+                    <b>{Number(order.performerRating).toFixed(1)}</b>
+                    <i>({order.performerReviewCount})</i>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="ord-hero-date">
+              {formatDate(order.createdAt)}
+              <small>{formatTime(order.createdAt)}</small>
+            </div>
+            <div className="ord-hero-sum">{order.totalAmount} BYN</div>
+          </div>
+          <div className="ord-actions">{renderActions(order)}</div>
+        </div>
+      </article>
     )
   }
 
@@ -417,7 +467,7 @@ export default function OrdersPage() {
       </div>
     )
   } else {
-    body = (
+    body = rest.length === 0 ? null : (
       <>
         <div className="ord-head">
           <span>Услуга</span><span>Исполнитель</span><span>Дата заказа</span>
@@ -430,33 +480,44 @@ export default function OrdersPage() {
 
   return (
     <div className="ord-page">
-      <h1>Мои заказы</h1>
-      <p className="ord-lead">
-        Здесь вы можете отслеживать статус ваших заказов, управлять ими и оставлять отзывы о выполненных работах.
-      </p>
+      <PageHero
+        icon={ClipboardList}
+        lap={!showFeatured}
+        light="Мои"
+        bold="заказы"
+        lead="Отслеживайте статус заказов, управляйте ими и оставляйте отзывы о выполненных работах."
+        badge={state.status === 'ready' ? `${state.orders.length} ${plural(state.orders.length, ['заказ', 'заказа', 'заказов'])}` : null}
+      >
+        <div className="ord-filters">
+          {FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              className={`ord-chip${filter === f.value ? ' active' : ''}`}
+              onClick={() => { setFilter(f.value); setPage(1) }}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      </PageHero>
 
-      <div className="ord-filters">
-        {FILTERS.map((f) => (
-          <button
-            key={f.value}
-            type="button"
-            className={`ord-chip${filter === f.value ? ' active' : ''}`}
-            onClick={() => { setFilter(f.value); setPage(1) }}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+      {state.status === 'ready' && showFeatured && renderFeatured(featured)}
 
-      <section className="ord-panel">
-        {body}
-        {state.status === 'ready' && filtered.length > 0 && (
-          <div className="ord-foot">
-            <span className="ord-total">Всего заказов: {filtered.length}</span>
-            <Pagination page={current} totalPages={totalPages} onChange={setPage} />
-          </div>
-        )}
-      </section>
+      {(body || state.status !== 'ready' || filtered.length === 0) && (
+        <section className="ord-panel">
+          {body}
+          {state.status === 'ready' && filtered.length > 0 && (
+            <div className="ord-foot">
+              <span className="ord-total">Всего заказов: {filtered.length}</span>
+              <Pagination page={current} totalPages={totalPages} onChange={setPage} />
+            </div>
+          )}
+        </section>
+      )}
+      {state.status === 'ready' && filtered.length > 0 && !body && (
+        <div className="ord-foot"><span className="ord-total">Всего заказов: {filtered.length}</span></div>
+      )}
 
       {cancelTarget && (
         <ReasonModal

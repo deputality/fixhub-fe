@@ -14,7 +14,9 @@ import DocumentsModal from '../../components/admin/DocumentsModal'
 import Pagination from '../../components/common/Pagination'
 import ReasonModal from '../../components/common/ReasonModal'
 import Select from '../../components/common/Select'
+import ScrollX from '../../components/common/ScrollX'
 import './AdminPage.css'
+import CountUp from '../../components/common/CountUp'
 
 const PAGE_SIZE = 6
 
@@ -63,7 +65,7 @@ function useAuthGuard() {
   return useCallback((err) => {
     if (err?.status !== 401) return false
     live.current.logout()
-    live.current.show('Сессия истекла, войдите снова', 'error')
+    live.current.show('Сессия истекла, войдите снова', 'warning')
     live.current.navigate('/login')
     return true
   }, [])
@@ -98,7 +100,7 @@ function StatCard({ icon, tone, label, value, delta, unit, loading }) {
           </>
         ) : (
           <>
-            <div className="adm-stat-value">{value}</div>
+            <div className="adm-stat-value"><CountUp value={value} /></div>
             <Delta value={delta} unit={unit} />
             <div className="adm-stat-note">за последние 7 дней</div>
           </>
@@ -473,7 +475,7 @@ function UsersPanel({ onAuthError }) {
           </span>
         </div>
       ) : (
-        <div className="adm-table-wrap">
+        <ScrollX className="adm-table-wrap">
           <table className={`adm-table${loading ? ' is-loading' : ''}`}>
             <thead>
               <tr>
@@ -571,7 +573,7 @@ function UsersPanel({ onAuthError }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       )}
 
       <div className="adm-panel-foot">

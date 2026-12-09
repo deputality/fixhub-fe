@@ -1,7 +1,8 @@
 import VerificationDocs from '../../components/performer/VerificationDocs'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, Info, ShieldCheck, Star } from 'lucide-react'
+import { CircleCheck, Info, ShieldCheck, Star, User } from 'lucide-react'
+import PageHero from '../../components/layout/PageHero'
 import { getProfile, updateProfile } from '../../api/profile'
 import {
   getMyServices, getPerformerReviews, getPerformerStats, uploadServicePhoto,
@@ -162,7 +163,7 @@ export default function PerformerProfilePage() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    if (file.size > 5 * 1024 * 1024) { show('Файл больше 5 МБ', 'error'); return }
+    if (file.size > 5 * 1024 * 1024) { show('Файл больше 5 МБ, выберите поменьше', 'warning'); return }
     setUploading(true)
     try {
       const { url } = await uploadServicePhoto(file)
@@ -179,13 +180,14 @@ export default function PerformerProfilePage() {
 
   return (
     <div className="pp">
-      <div className="pp-head">
-        <div>
-          <h1>Мой профиль</h1>
-          <p>Расскажите о себе, чтобы клиенты выбирали вас с уверенностью.</p>
-        </div>
-        <Link to={`/performers/${profile.id}`} className="pp-view">Посмотреть профиль</Link>
-      </div>
+      <PageHero
+        icon={User}
+        light="Мой"
+        bold="профиль"
+        lead="Расскажите о себе, чтобы клиенты выбирали вас с уверенностью."
+        action={<Link to={`/performers/${profile.id}`} className="pp-view">Посмотреть профиль</Link>}
+        lap={false}
+      />
 
       <section className="pp-card pp-summary">
         <Avatar name={fullName || user.fullName} url={form.avatarUrl} size={88} />

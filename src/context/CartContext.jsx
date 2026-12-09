@@ -33,7 +33,7 @@ export function CartProvider({ children }) {
       return false
     }
     if (!isClient) {
-      show('Корзина доступна только клиентам', 'error')
+      show('Корзина доступна только клиентам', 'info')
       return false
     }
     try {
@@ -44,7 +44,7 @@ export function CartProvider({ children }) {
     } catch (err) {
       if (err.status === 401) {
         logout()
-        show('Сессия истекла, войдите снова', 'error')
+        show('Сессия истекла, войдите снова', 'warning')
         navigate('/login')
         return false
       }
