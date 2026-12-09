@@ -27,6 +27,10 @@
 .cart-title:hover { color: var(--blue); }
 .cart-rating { display: flex; align-items: center; gap: 5px; font-size: 14px; }
 .cart-rating span { color: var(--text-faint); }
+.cart-unavailable { margin-top: 6px; font-size: 13px; color: #b42318; }
+.cart-item.unavailable { opacity: .7; }
+.cart-item { transition: box-shadow .3s, border-color .3s; }
+.cart-item.nudge { border-color: #f59e0b; box-shadow: 0 0 0 3px rgb(245 158 11 / .28); }
 
 .cart-controls { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .cart-row { display: flex; gap: 12px; align-items: flex-end; }
