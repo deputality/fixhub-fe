@@ -43,7 +43,7 @@ export function FavoritesProvider({ children }) {
       return false
     }
     if (!isClient) {
-      show('Избранное доступно только клиентам', 'error')
+      show('Избранное доступно только клиентам', 'info')
       return false
     }
 
@@ -68,7 +68,7 @@ export function FavoritesProvider({ children }) {
       apply(had)
       if (err?.status === 401) {
         logout()
-        show('Сессия истекла, войдите снова', 'error')
+        show('Сессия истекла, войдите снова', 'warning')
         navigate('/login')
       } else {
         show(err?.error ?? 'Не удалось изменить избранное', 'error')

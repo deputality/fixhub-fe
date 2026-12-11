@@ -8,7 +8,7 @@ import { HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/s
 // пользоваться перестали: например, после выхода из аккаунта.
 
 const HUB_URL = '/hubs/chat'
-const EVENTS = ['MessageReceived', 'MessagesRead', 'UserTyping', 'UnreadChanged', 'NotificationsChanged', 'OrdersChanged']
+const EVENTS = ['MessageReceived', 'MessagesRead', 'UserTyping', 'UnreadChanged', 'NotificationsChanged', 'OrdersChanged', 'RequestsChanged', 'AdminChanged']
 const STOP_DELAY_MS = 1500
 const RETRY_MS = 5000
 const RETRY_DELAYS = [0, 1000, 2000, 4000, 8000, 15000]
@@ -123,3 +123,14 @@ export function invokeChat(method, ...args) {
   }
   return connection.invoke(method, ...args)
 }
+
+
+// Какие чаты сейчас открыты на экране: о сообщении в открытом чате всплывающее уведомление не нужно
+const openChats = new Set()
+
+export function markChatOpen(orderId) {
+  openChats.add(orderId)
+  return () => { openChats.delete(orderId) }
+}
+
+export const isChatOpen = (orderId) => openChats.has(orderId)

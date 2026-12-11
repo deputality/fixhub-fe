@@ -137,7 +137,7 @@ export default function ServicePage() {
   async function handleAdd() {
     if (adding) return
     if (needTime && !time) {
-      show('Выберите время', 'error')
+      show('Выберите время: так мастер поймёт, когда приехать', 'warning')
       return
     }
     setAdding(true)
@@ -157,11 +157,11 @@ export default function ServicePage() {
       return
     }
     if (user.role !== 'Client') {
-      show('Заказывать услуги могут только клиенты', 'error')
+      show('Заказывать услуги могут только клиенты', 'info')
       return
     }
     if (needTime && !time) {
-      show('Выберите время', 'error')
+      show('Выберите время: так мастер поймёт, когда приехать', 'warning')
       return
     }
     setOrderOpen(true)
@@ -351,6 +351,7 @@ export default function ServicePage() {
             <SlotPicker
               performerId={service.performerId}
               date={date}
+              slots={service.unit === 'Hour' ? quantity : 1}
               value={time}
               onChange={setTime}
               onLoaded={setNeedTime}

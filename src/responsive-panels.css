@@ -1,0 +1,177 @@
+/* ===== адаптив панелей мастера и страниц клиента =====
+   Подключать в main.jsx сразу после responsive.css:
+   import './responsive.css'
+   import './responsive-panels.css'
+*/
+
+/* ---------- мастер: общие панели (услуги, портфолио, заказы, отзывы, график) ---------- */
+
+/* шапка панели: между текстом и кнопкой всегда есть воздух, а кнопка не прилипает к списку */
+.pf-panel-top { row-gap: 16px; margin-bottom: 20px; }
+.pf-panel-top .pf-panel-lead { margin-bottom: 0; }
+.pf-panel > .pf-panel-lead:last-child { margin-bottom: 0; }
+
+/* свечение кнопки не должно упираться в разделитель первой строки */
+.pf-panel-top + .pf-services,
+.pf-panel-top + .pw-list { margin-top: 0; }
+.pw-list { margin-top: 0; }
+
+/* фильтры-«таблетки» (входящие заказы и т.п.) */
+.pf-chips { gap: 10px 8px; margin: 0 0 20px; }
+.pf-chip { flex-shrink: 0; white-space: nowrap; }
+.pf-chips + .pf-orders { margin-top: 0; }
+.pf-chips + .empty,
+.pf-chips + .form-alert { margin-top: 4px; }
+
+/* пустое состояние и ошибки внутри панели */
+.pf-panel .empty { padding: 48px 16px; }
+.pf-panel .empty p { max-width: 420px; }
+.pf-panel .form-alert { margin-top: 4px; }
+
+/* кнопки-иконки: нормальная зона нажатия */
+.pf-icon-btn { min-width: 40px; min-height: 40px; align-items: center; justify-content: center; }
+.pf-service-meta { gap: 6px 10px; }
+.pf-service-title { overflow-wrap: anywhere; }
+
+/* низ списка: счётчик и пагинация не слипаются */
+.pf-foot { flex-wrap: wrap; row-gap: 10px; margin-top: 4px; }
+
+/* отзывы */
+.pf-review-top { flex-wrap: wrap; row-gap: 2px; }
+.pf-review-top span { white-space: normal; }
+
+/* ---------- заявки на цену (мастер и клиент) ---------- */
+.rq-head { row-gap: 16px; margin-bottom: 20px; }
+.rq-head .ord-lead { margin-bottom: 0; }
+.rq-card { gap: 10px; }
+.rq-title { overflow-wrap: anywhere; }
+.rq-offer-name { overflow-wrap: anywhere; }
+
+/* ---------- планшет ---------- */
+@media (max-width: 900px) {
+  .pf-panel { padding: 18px 18px 16px; }
+  .pf-toolbar { row-gap: 12px; }
+  .ord-page h1 { font-size: 32px; }
+  .prof-title, .cart-heading { font-size: 32px; }
+}
+
+/* ---------- телефон ---------- */
+@media (max-width: 640px) {
+  .pf-title { font-size: 26px; }
+  .pf-lead { margin-bottom: 18px; }
+  .pf-panel { padding: 16px 14px 14px; }
+  .pf-panel h2 { font-size: 20px; }
+
+  /* кнопка «Добавить …» во всю ширину под текстом */
+  .pf-panel-top { flex-direction: column; align-items: stretch; margin-bottom: 16px; }
+  .pf-panel-top > .btn,
+  .pf-panel-top > button { width: 100%; }
+  .pf-panel-top .pf-rating-pill { align-self: flex-start; }
+
+  /* вкладки с бегунком: подписи могут переноситься на 2 строки, а не обрезаться */
+  .pf-tabs button { min-height: 44px; padding: 4px 6px; white-space: normal; line-height: 1.2; text-align: center; font-size: 13px; }
+  .pf-toolbar .btn { width: 100%; }
+
+  /* фильтры: строки растягиваются на всю ширину, без рваного края */
+  .pf-chips { gap: 8px; margin-bottom: 16px; }
+  .pf-chip { flex: 1 1 auto; justify-content: center; padding: 0 12px; }
+
+  .pf-panel .empty { padding: 32px 8px; }
+
+  /* карточки статистики */
+  .pf-stats { gap: 12px; margin-bottom: 18px; }
+  .pf-stat { padding: 16px; gap: 14px; }
+  .pf-stat-icon { width: 48px; height: 48px; }
+  .pf-stat-value { font-size: 28px; }
+
+  /* мои услуги: фото + название, ниже цена слева и кнопки справа */
+  .pf-service { grid-template-columns: 64px minmax(0, 1fr) auto; row-gap: 12px; column-gap: 14px; padding: 14px 0; }
+  .pf-service-info { grid-column: 2 / -1; }
+  .pf-service-price { grid-column: 1 / 3; grid-row: 2; align-self: center; }
+  .pf-service-actions { grid-column: 3; grid-row: 2; justify-content: flex-end; }
+
+  /* портфолио */
+  .pw-row { padding: 12px; }
+  .pw-thumbs { flex-wrap: wrap; }
+
+  /* входящие заказы: одна колонка, кнопки на всю ширину */
+  .pf-order { grid-template-columns: minmax(0, 1fr); row-gap: 14px; padding: 16px 0; }
+  .pf-order-main, .pf-order-actions { grid-column: 1; }
+  .pf-order-actions { justify-content: stretch; }
+  .pf-order-actions > * { flex: 1 1 130px; }
+  .pf-order-icon { width: 48px; height: 48px; }
+  .pf-order-sum { font-size: 18px; }
+
+  .pf-foot { justify-content: center; text-align: center; }
+  .pf-foot .pagination { width: 100%; justify-content: center; }
+
+  /* отзывы */
+  .pf-review { gap: 12px; padding: 16px 0; }
+
+  /* график работы и заявки */
+  .sch-row { padding: 12px; gap: 10px; }
+  .sch-times { gap: 8px; }
+  .rq-card { padding: 14px; }
+  .rq-actions > .btn, .rq-actions > button.btn { flex: 1 1 140px; }
+  .rq-head > .btn { width: 100%; }
+  .rq-offer { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .rq-offer-side { justify-items: start; grid-auto-flow: row; }
+  .rq-offer-price { text-align: left; }
+}
+
+/* ---------- клиент: мои заказы ---------- */
+
+/* фильтры заказов: аккуратный перенос, строки не рваные */
+.ord-filters { gap: 10px 8px; margin-bottom: 20px; }
+.ord-chip { flex-shrink: 0; white-space: nowrap; }
+.ord-lead { margin-bottom: 20px; }
+.ord-service-info { min-width: 0; overflow-wrap: anywhere; }
+.ord-master-name { overflow-wrap: anywhere; }
+.ord-foot { flex-wrap: wrap; row-gap: 10px; }
+
+/* Таблица заказов занимает минимум ~920px, а рядом с меню кабинета контента меньше уже на ширине ~1280px.
+   Поэтому карточный вид включается раньше, чем в OrdersPage.css (там 1100px), иначе кнопки «Действия» обрезаются.
+   Статус и сумма встают в пары справа, а не плывут под мастером. */
+@media (max-width: 1280px) {
+  .ord-head { display: none; }
+  .ord-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 14px; padding-block: 18px; }
+  .ord-row > :nth-child(1) { grid-column: 1 / -1; }
+  .ord-row > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  .ord-row > :nth-child(3) { grid-column: 1; grid-row: 3; }
+  .ord-row > :nth-child(4) { grid-column: 2; grid-row: 2; justify-self: end; align-self: start; }
+  .ord-row > :nth-child(5) { grid-column: 2; grid-row: 3; justify-self: end; align-self: start; }
+  .ord-row > :nth-child(6) { grid-column: 1 / -1; grid-row: 4; }
+  .ord-actions .chat-btn, .ord-actions .ord-btn { min-height: var(--ctl-h-sm); }
+}
+
+@media (max-width: 560px) {
+  .ord-page h1 { font-size: 28px; }
+  .ord-lead { font-size: 15px; }
+  .ord-filters { gap: 8px; }
+  .ord-chip { flex: 1 1 auto; justify-content: center; min-height: var(--ctl-h-sm); padding: 0 14px; font-size: 14px; }
+  .ord-panel { padding: 4px 14px 14px; }
+  .ord-row { padding: 16px 0; }
+  .ord-actions > * { flex: 1 1 130px; justify-content: center; }
+  .ord-foot { justify-content: center; text-align: center; }
+  .ord-foot .pagination { width: 100%; justify-content: center; }
+}
+
+/* ---------- клиент: профиль ---------- */
+@media (max-width: 640px) {
+  .prof-head { gap: 16px; }
+  .prof-avatar { width: 68px; height: 68px; font-size: 24px; }
+  .prof-name { font-size: 20px; }
+  .prof-numbers { flex-wrap: wrap; gap: 14px 28px; }
+  .prof-card { padding: 16px; }
+  .prof-card h2 { margin-bottom: 14px; font-size: 18px; }
+  .prof-actions { flex-direction: column; }
+  .prof-actions .btn { width: 100%; }
+}
+
+/* ---------- клиент: корзина и «заказ оформлен» ---------- */
+@media (max-width: 600px) {
+  .cart-page { padding-top: 18px; }
+  .cart-sub { font-size: 15px; margin-bottom: 18px; }
+  .cart-row > .cart-field { flex: 1 1 140px; }
+  .summary-total { font-size: 32px; }
+}

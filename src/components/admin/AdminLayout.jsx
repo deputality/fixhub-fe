@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ChartColumn, Flag, History, LayoutGrid, LogOut, Menu, Settings, Star, Users } from 'lucide-react'
-import { getComplaintsCount } from '../../api/admin'
+import { ChartColumn, Flag, History, Inbox, LayoutGrid, LogOut, Menu, MessageSquare, Settings, Star, Users } from 'lucide-react'
+import { getAdminUsers, getComplaintsCount } from '../../api/admin'
 import { useAuth } from '../../context/AuthContext'
 import NotificationsBell from '../layout/NotificationsBell'
 import ThemeToggle from '../common/ThemeToggle'
@@ -10,9 +10,11 @@ import './AdminLayout.css'
 const LOGO_SRC = '/logo-admin.svg'
 
 const NAV = [
+  { to: '/admin/inbox', label: 'Входящие', icon: Inbox, inbox: true },
   { to: '/admin', label: 'Пользователи', icon: Users, end: true },
   { to: '/admin/categories', label: 'Категории', icon: LayoutGrid },
   { to: '/admin/reviews', label: 'Отзывы', icon: Star },
+  { to: '/admin/messages', label: 'Чаты', icon: MessageSquare },
   { to: '/admin/complaints', label: 'Жалобы', icon: Flag, badge: true },
   { to: '/admin/audit', label: 'Журнал', icon: History },
   { to: '/admin/stats', label: 'Статистика', icon: ChartColumn },
@@ -27,9 +29,18 @@ export default function AdminLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [newComplaints, setNewComplaints] = useState(0)
+  const [pendingMasters, setPendingMasters] = useState(0)
   // на телефоне меню выезжает слева по кнопке ☰
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
+
+  // страницы админки сообщают, что очередь решений изменилась (одобрили мастера, закрыли жалобу)
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    const onChange = () => setTick((t) => t + 1)
+    window.addEventListener('fixhub:inbox-changed', onChange)
+    return () => window.removeEventListener('fixhub:inbox-changed', onChange)
+  }, [])
 
   // число новых жалоб обновляем при каждом переходе по админке, в том числе после решения жалобы
   useEffect(() => {
@@ -38,7 +49,16 @@ export default function AdminLayout() {
       .then((r) => { if (!cancelled) setNewComplaints(r.count) })
       .catch(() => {})
     return () => { cancelled = true }
-  }, [pathname])
+  }, [pathname, tick])
+
+  // мастера, ожидающие проверки: вместе с жалобами они дают число на пункте «Входящие»
+  useEffect(() => {
+    let cancelled = false
+    getAdminUsers({ verificationPending: true, hasDocuments: true, page: 1, pageSize: 1 })
+      .then((r) => { if (!cancelled) setPendingMasters(r.totalCount) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [pathname, tick])
 
   function handleLogout() {
     logout()
@@ -54,14 +74,17 @@ export default function AdminLayout() {
         </Link>
 
         <nav className="adm-nav">
-          {NAV.map(({ to, label, icon: Icon, end, badge }) => (
-            <NavLink key={to} to={to} end={end} onClick={closeMenu}>
-              <Icon size={22} strokeWidth={1.7} /> {label}
-              {badge && newComplaints > 0 && (
-                <span className="adm-badge" aria-label={`Новых: ${newComplaints}`}>{newComplaints > 99 ? '99+' : newComplaints}</span>
-              )}
-            </NavLink>
-          ))}
+          {NAV.map(({ to, label, icon: Icon, end, badge, inbox }) => {
+            const count = inbox ? newComplaints + pendingMasters : badge ? newComplaints : 0
+            return (
+              <NavLink key={to} to={to} end={end} onClick={closeMenu}>
+                <Icon size={22} strokeWidth={1.7} /> {label}
+                {count > 0 && (
+                  <span className="adm-badge" aria-label={`Требует решения: ${count}`}>{count > 99 ? '99+' : count}</span>
+                )}
+              </NavLink>
+            )
+          })}
         </nav>
 
         <div className="adm-bottom">

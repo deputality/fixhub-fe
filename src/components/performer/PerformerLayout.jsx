@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Briefcase, CalendarClock, ChevronDown, ClipboardList, House, Images, LogOut, MessageSquareText, Settings, Star, User } from 'lucide-react'
 import { getPerformerStats } from '../../api/performer'
+import { useLiveRefresh } from '../../realtime/useChat'
 import { getProfile } from '../../api/profile'
 import Avatar from '../common/Avatar'
 import { useAuth } from '../../context/AuthContext'
@@ -44,6 +45,9 @@ export default function PerformerLayout() {
   useEffect(() => {
     reloadStats()
   }, [reloadStats])
+
+  // новые заказы и смена статусов: счётчики в меню и на главной обновляются без перезагрузки
+  useLiveRefresh(reloadStats)
 
   // фото и специализация приходят только из профиля, в данных входа их нет
   useEffect(() => {

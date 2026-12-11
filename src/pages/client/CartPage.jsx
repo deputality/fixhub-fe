@@ -44,6 +44,8 @@ export default function CartPage() {
   const [phone, setPhone] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
+  // позиция, на которую обращаем внимание, когда не выбрано время
+  const [nudgeId, setNudgeId] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
   const minDate = useMemo(() => todayIso(), [])
@@ -57,7 +59,7 @@ export default function CartPage() {
   function handleAuthError(err) {
     if (err?.status !== 401) return false
     live.current.logout()
-    live.current.show('Сессия истекла, войдите снова', 'error')
+    live.current.show('Сессия истекла, войдите снова', 'warning')
     live.current.navigate('/login')
     return true
   }
@@ -83,8 +85,10 @@ export default function CartPage() {
   const byId = useMemo(() => Object.fromEntries(categories.map((c) => [c.id, c])), [categories])
   const { items } = state
 
+  // недоступные позиции в сумму не входят: их нельзя оформить
+  const unavailable = useMemo(() => items.filter((i) => !i.isAvailable), [items])
   const total = useMemo(
-    () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    () => items.filter((i) => i.isAvailable).reduce((sum, item) => sum + item.price * item.quantity, 0),
     [items],
   )
 
@@ -161,9 +165,28 @@ export default function CartPage() {
       return
     }
 
-    const noTime = items.find((i) => i.needTime && !i.desiredTime)
-    if (noTime) {
-      setFormError(`Выберите дату и время для услуги «${noTime.title}»`)
+    if (unavailable.length > 0) {
+      setFormError(`Уберите из корзины недоступные услуги: ${unavailable.map((i) => i.title).join(', ')}`)
+      return
+    }
+
+    // это напоминание, а не ошибка: показываем мягкое уведомление и подсвечиваем нужную карточку
+    const noTime = items.filter((i) => i.needTime && !i.desiredTime)
+    if (noTime.length > 0) {
+      const first = noTime[0]
+      show(
+        <span>
+          <b>Осталось выбрать время</b>
+          {noTime.length === 1
+            ? `Для «${first.title}» укажите дату и время: так мастер поймёт, когда приехать.`
+            : `Для ${noTime.length} услуг в корзине укажите дату и время: так мастера поймут, когда приехать.`}
+        </span>,
+        'warning',
+        { key: 'cart-need-time' },
+      )
+      setNudgeId(first.id)
+      document.getElementById(`cart-item-${first.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      setTimeout(() => setNudgeId(null), 2200)
       return
     }
 
@@ -238,6 +261,7 @@ export default function CartPage() {
             meta={resolveCategoryMeta(item.categoryId, byId)}
             minDate={minDate}
             removing={removingId === item.id}
+            nudge={nudgeId === item.id}
             onQuantity={changeQuantity}
             onField={patchItem}
             onSave={saveItem}

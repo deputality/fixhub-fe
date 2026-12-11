@@ -3,7 +3,7 @@ import { Check, CheckCheck, MapPin, Phone, Send } from 'lucide-react'
 import { getOrderMessages, sendOrderMessage } from '../../api/messages'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
-import { invokeChat } from '../../realtime/chatConnection'
+import { invokeChat, markChatOpen } from '../../realtime/chatConnection'
 import { useChatConnection, useChatEvent, useChatState } from '../../realtime/useChat'
 import { useAuthGuard } from '../../utils/useAuthGuard'
 import Modal from '../common/Modal'
@@ -74,6 +74,9 @@ export default function OrderChat({ order, title, peerName, peerPhone, peerHint,
   useEffect(() => {
     loadRef.current()
   }, [order.id])
+
+  // пока чат на экране, всплывающие уведомления о его сообщениях не нужны
+  useEffect(() => markChatOpen(order.id), [order.id])
 
   // Когда соединение готово (и после каждого переподключения): входим в комнату заказа и заново
   // загружаем историю, чтобы не потерять сообщения, пришедшие, пока связи не было

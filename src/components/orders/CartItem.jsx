@@ -16,13 +16,16 @@ function initials(name) {
     .toUpperCase()
 }
 
-export default function CartItem({ item, meta, minDate, removing, onQuantity, onField, onSave, onRemove }) {
+export default function CartItem({ item, meta, minDate, removing, nudge, onQuantity, onField, onSave, onRemove }) {
   const [imageFailed, setImageFailed] = useState(false)
   const src = !imageFailed && (item.photoUrl || meta.image)
   const unit = UNITS[item.unit] ?? ''
 
   return (
-    <article className={`cart-item${removing ? ' removing' : ''}`}>
+    <article
+      id={`cart-item-${item.id}`}
+      className={`cart-item${removing ? ' removing' : ''}${item.isAvailable ? '' : ' unavailable'}${nudge ? ' nudge' : ''}`}
+    >
       <Link to={`/services/${item.serviceId}`} className="cart-photo" style={{ '--cat': meta.color }}>
         {src ? (
           <img src={src} alt="" loading="lazy" onError={() => setImageFailed(true)} />
@@ -33,6 +36,9 @@ export default function CartItem({ item, meta, minDate, removing, onQuantity, on
 
       <div className="cart-info">
         <Link to={`/services/${item.serviceId}`} className="cart-title">{item.title}</Link>
+        {!item.isAvailable && (
+          <div className="cart-unavailable" role="status">Услуга сейчас недоступна. Удалите её, чтобы оформить заказ</div>
+        )}
         <div className="card-master">
           <span className="avatar">{initials(item.performerName)}</span>
           <div>
@@ -87,6 +93,7 @@ export default function CartItem({ item, meta, minDate, removing, onQuantity, on
         <SlotPicker
           performerId={item.performerId}
           date={item.desiredDate}
+          slots={item.unit === 'Hour' ? item.quantity : 1}
           value={item.desiredTime}
           onLoaded={(has) => onField(item.id, { needTime: has })}
           onChange={(t) => {

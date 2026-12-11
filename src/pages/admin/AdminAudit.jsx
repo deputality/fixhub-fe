@@ -15,6 +15,8 @@ const FILTERS = [
   { value: 'Review', label: 'Отзывы' },
   { value: 'Category', label: 'Категории' },
   { value: 'Complaint', label: 'Жалобы' },
+  { value: 'Message', label: 'Сообщения' },
+  { value: 'Chat', label: 'Чаты' },
 ]
 
 // «Администратор Имя ... » + подпись действия
@@ -23,8 +25,16 @@ const ACTIONS = {
   'user.unblock': { label: 'Разблокировал пользователя', tone: 'good' },
   'user.verify': { label: 'Подтвердил мастера', tone: 'good' },
   'user.unverify': { label: 'Снял проверку с мастера', tone: 'neutral' },
+  'user.reject_verification': { label: 'Отклонил проверку мастера', tone: 'bad' },
+  'user.delete': { label: 'Удалил пользователя', tone: 'bad' },
+  'user.restore': { label: 'Восстановил пользователя', tone: 'good' },
   'review.hide': { label: 'Скрыл отзыв', tone: 'bad' },
   'review.show': { label: 'Вернул отзыв', tone: 'good' },
+  'review.delete': { label: 'Удалил отзыв', tone: 'bad' },
+  'review.delete_reply': { label: 'Удалил ответ мастера', tone: 'bad' },
+  'chat.delete': { label: 'Удалил чат', tone: 'bad' },
+  'message.delete': { label: 'Удалил сообщение', tone: 'bad' },
+  'complaint.delete': { label: 'Удалил жалобу', tone: 'bad' },
   'category.create': { label: 'Создал категорию', tone: 'good' },
   'category.update': { label: 'Изменил категорию', tone: 'neutral' },
   'category.delete': { label: 'Удалил категорию', tone: 'bad' },
@@ -34,7 +44,7 @@ const ACTIONS = {
   'complaint.reject': { label: 'Отклонил жалобу', tone: 'neutral' },
 }
 
-const TARGET_LABEL = { User: 'Пользователь', Review: 'Отзыв', Category: 'Категория', Complaint: 'Жалоба' }
+const TARGET_LABEL = { User: 'Пользователь', Review: 'Отзыв', Category: 'Категория', Complaint: 'Жалоба', Message: 'Сообщение', Chat: 'Чат' }
 
 function formatDateTime(iso) {
   const d = new Date(iso)

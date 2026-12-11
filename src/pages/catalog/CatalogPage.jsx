@@ -8,6 +8,7 @@ import { resolveCategoryMeta } from '../../utils/categoryMeta'
 import { getUserPosition, roundCoord } from '../../utils/geo'
 import { useDocumentMeta } from '../../utils/useDocumentMeta'
 import Button from '../../components/common/Button'
+import CategoryStrip from '../../components/catalog/CategoryStrip'
 import Filters from '../../components/catalog/Filters'
 import MapView from '../../components/catalog/MapView'
 import Pagination from '../../components/common/Pagination'
@@ -291,7 +292,7 @@ export default function CatalogPage() {
       </section>
 
       <div className="container">
-        <div className="chips">
+        <CategoryStrip activeKey={category} count={roots.length}>
           {roots.map((c) => {
             const meta = resolveCategoryMeta(c.id, byId)
             const Icon = meta.icon
@@ -311,7 +312,7 @@ export default function CatalogPage() {
               </button>
             )
           })}
-        </div>
+        </CategoryStrip>
 
         <div className="catalog-layout">
           <aside>

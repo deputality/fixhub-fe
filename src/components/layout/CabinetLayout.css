@@ -8,6 +8,17 @@
 .cab-side a.active { background: var(--accent-soft-2); color: var(--blue); font-weight: 500; }
 .cab-content { min-width: 0; padding: 32px 0 56px; }
 
+/* планшет: колонка не отнимает ширину у содержимого, разделы идут лентой над ним */
+@media (max-width: 900px) {
+  .cab { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cab-side { padding: 16px 0 0; }
+  .cab-side nav { position: static; flex-direction: row; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .cab-side nav::-webkit-scrollbar { display: none; }
+  .cab-side a, .cab-side button { flex-shrink: 0; padding: 9px 16px; border-radius: var(--r-pill); background: var(--surface-3); font-size: 14px; white-space: nowrap; }
+  .cab-side a svg, .cab-side button svg { width: 18px; height: 18px; }
+  .cab-content { padding-top: 20px; }
+}
+
 /* телефон: разделы кабинета лежат в меню ☰ в шапке сайта, поэтому боковая колонка скрыта
    (порог 700px тот же, с которого в шапке появляется ☰) */
 @media (max-width: 700px) {

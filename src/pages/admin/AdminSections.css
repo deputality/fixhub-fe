@@ -172,7 +172,7 @@ tr:hover .as-cat-icon { transform: scale(1.08) rotate(-6deg); }
 .as-check { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer;
   transition: background .15s, border-color .15s; }
 .as-check:hover { background: var(--surface-2); border-color: var(--line-strong); }
-.as-check input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; accent-color: var(--blue); }
+.as-check input { margin-top: 2px; }
 .as-check span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
 .as-check b { font-size: 14px; color: var(--text); }
 

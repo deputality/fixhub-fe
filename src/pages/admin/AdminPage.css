@@ -169,3 +169,57 @@
   .adm-tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
   .adm-tab { flex-shrink: 0; }
 }
+
+/* --- быстрые действия: выбор строк, массовая панель, значки в строке --- */
+.adm-tab { gap: 8px; }
+.adm-tab-count { min-width: 20px; padding: 1px 7px; border-radius: var(--r-pill); background: var(--surface-3); color: var(--text-muted);
+  font-size: 11px; font-weight: 600; text-align: center; }
+.adm-tab.active .adm-tab-count { background: rgb(255 255 255 / .22); color: #fff; }
+.adm-tab.warn:not(.active) { border-color: var(--danger); color: var(--danger); }
+.adm-tab.warn:not(.active) .adm-tab-count { background: var(--danger-bg); color: var(--danger); }
+
+.adm-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 44px; margin-bottom: 10px; padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.adm-bulk.on { position: sticky; top: 8px; z-index: var(--z-raised); border-color: var(--blue); background: var(--accent-soft); box-shadow: var(--sh-sm); }
+.adm-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.adm-bulk-actions .adm-act-btn { min-height: 34px; padding: 0 12px; font-size: 12px; }
+
+.adm-check { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text); cursor: pointer; }
+
+
+.adm-table-users { min-width: 1120px; }
+.adm-table-users th:first-child, .adm-cell-check { width: 44px; padding-right: 0; }
+
+.adm-cell-status { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+.adm-row-suspect { box-shadow: inset 3px 0 0 var(--danger); }
+.adm-row-deleted .adm-cell-email a, .adm-row-deleted td[data-label="Имя"] { color: var(--text-muted); text-decoration: line-through; }
+.adm-cell-email { flex-wrap: wrap; }
+.adm-suspect { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--danger-bg);
+  color: var(--danger); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: help; }
+.adm-suspect-why { margin: 6px 0 0; padding: 0 0 0 16px; font-size: 11px; line-height: 1.5; color: var(--danger); }
+
+.adm-cell-actions.icons { flex-direction: row; flex-wrap: nowrap; gap: 6px; }
+.adm-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: var(--r-sm);
+  background: var(--surface); cursor: pointer; transition: transform .15s, background .2s, box-shadow .2s; }
+.adm-icon-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--sh-sm); }
+.adm-icon-btn:active:not(:disabled) { transform: scale(.94); }
+.adm-icon-btn:disabled { opacity: .5; cursor: default; }
+.adm-icon-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.adm-icon-btn.verify { border: 1px solid var(--blue); color: var(--blue); }
+.adm-icon-btn.verify:hover:not(:disabled) { background: var(--accent-soft); }
+.adm-icon-btn.unverify { border: 1px solid var(--text-faint); color: var(--text-muted); }
+.adm-icon-btn.unverify:hover:not(:disabled) { background: var(--surface-2); }
+.adm-icon-btn.block { border: 1px solid var(--danger); color: var(--danger); }
+.adm-icon-btn.block:hover:not(:disabled) { background: var(--danger-bg); }
+.adm-icon-btn.unblock { border: 1px solid #22c55e; color: var(--success-text); }
+.adm-icon-btn.unblock:hover:not(:disabled) { background: var(--success-bg); }
+
+@media (max-width: 760px) {
+  .adm-table-users { min-width: 0; }
+  .adm-table tbody tr { position: relative; }
+  .adm-table td.adm-cell-check { position: absolute; top: 12px; right: 12px; width: auto; padding: 0; border: none; }
+  .adm-cell-actions.icons { flex: 1; justify-content: flex-start; flex-wrap: wrap; }
+  .adm-cell-actions.icons .adm-icon-btn { width: 42px; height: 42px; }
+  .adm-bulk-actions { margin-left: 0; }
+}

@@ -1,0 +1,151 @@
+/* ===== админка: цвет, акценты и адаптив =====
+   Только токены и color-mix от них: светлая и тёмная темы работают без отдельных правил.
+   Подключать после cabinet-polish.css. */
+
+/* ---------- каркас: страница прозрачная, чтобы был виден фон с лёгким свечением ---------- */
+.adm { background: transparent; }
+
+/* ---------- боковое меню ---------- */
+.adm-side {
+  background:
+    radial-gradient(260px 220px at 0% 0%, color-mix(in srgb, var(--blue) 32%, transparent), transparent 70%),
+    radial-gradient(240px 260px at 100% 100%, color-mix(in srgb, var(--indigo) 30%, transparent), transparent 70%),
+    var(--ink-bg);
+  border-right: 1px solid color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.adm-side a, .adm-side button { color: color-mix(in srgb, #fff 80%, var(--ink-bg)); }
+.adm-side a:hover, .adm-side button:hover { background: color-mix(in srgb, #fff 9%, transparent); }
+.adm-side a.active {
+  background: var(--grad); color: #fff; font-weight: 600;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--blue) 42%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
+}
+.adm-bottom { padding-top: 12px; border-top: 1px solid color-mix(in srgb, #fff 10%, transparent); }
+.adm-badge { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 28%, transparent); }
+
+/* ---------- верхняя полоса: стеклянная, прилипает ---------- */
+.adm-top {
+  position: sticky; top: 0; z-index: var(--z-sticky);
+  background: rgb(var(--surface-rgb) / .72); backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--blue) 10%, var(--line-soft));
+}
+
+/* ---------- заголовок страницы ---------- */
+.admin-head h1 {
+  background: linear-gradient(100deg, var(--text) 35%, var(--blue) 120%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* ---------- карточки статистики: цветная полоска по тону значка ---------- */
+.adm-stat { position: relative; overflow: hidden; --tone: var(--blue); border-color: color-mix(in srgb, var(--tone) 14%, var(--line)); }
+.adm-stat::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--tone); }
+.adm-stat:has(.adm-tone-violet) { --tone: var(--indigo); }
+.adm-stat:has(.adm-tone-amber) { --tone: var(--st-progress); }
+.adm-stat:has(.adm-tone-green) { --tone: var(--st-done); }
+.adm-stat:has(.adm-tone-gray) { --tone: var(--text-faint); }
+.adm-stat-icon { box-shadow: 0 6px 14px color-mix(in srgb, currentColor 22%, transparent); }
+.adm-tone-blue { background: linear-gradient(135deg, var(--accent-soft-2), color-mix(in srgb, var(--blue) 30%, var(--surface))); }
+.adm-tone-violet { background: linear-gradient(135deg, var(--violet-soft), color-mix(in srgb, var(--indigo) 30%, var(--surface))); color: var(--indigo); }
+.adm-tone-amber { background: linear-gradient(135deg, var(--warning-bg), color-mix(in srgb, var(--warning-text) 28%, var(--surface))); color: var(--warning-text); }
+.adm-tone-green { background: linear-gradient(135deg, var(--success-bg), color-mix(in srgb, var(--success-text) 26%, var(--surface))); }
+
+/* ---------- блоки и таблицы ---------- */
+.adm-panel {
+  background: linear-gradient(90deg, var(--blue), var(--indigo)) top / 100% 3px no-repeat, var(--surface);
+  border-color: color-mix(in srgb, var(--blue) 10%, var(--line));
+}
+.adm-table thead th {
+  background: color-mix(in srgb, var(--blue) 7%, var(--surface-3));
+  color: var(--text-2); font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase;
+}
+.adm-table tbody tr:hover { background: color-mix(in srgb, var(--blue) 5%, var(--surface)); }
+
+/* ---------- статусы: цветная точка перед текстом ---------- */
+.adm-st-active, .adm-st-blocked, .adm-st-hidden, .adm-st-verified, .adm-st-attention { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.adm-st-active::before, .adm-st-blocked::before, .adm-st-hidden::before, .adm-st-verified::before, .adm-st-attention::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+}
+
+/* ---------- вкладки и кнопки ---------- */
+.adm-tab { background: color-mix(in srgb, var(--blue) 3%, var(--surface)); }
+.adm-tab.active, .as-tab.active { background: var(--grad); border-color: transparent; }
+.as-add-btn { background: var(--grad); }
+.as-add-btn:hover { background: var(--grad); filter: brightness(1.08); }
+.adm-act-btn.verify:hover:not(:disabled) { background: var(--accent-soft); border-color: var(--blue); }
+.adm-bulk.on { background: linear-gradient(90deg, color-mix(in srgb, var(--blue) 12%, var(--surface)), var(--accent-soft)); }
+
+/* ---------- «Входящие», жалобы: карточки с цветной полоской ---------- */
+.as-complaint { border-left: 3px solid var(--blue); transition: box-shadow .2s, transform .2s var(--ease-out); }
+.as-complaint:hover { box-shadow: var(--sh-md); transform: translateY(-1px); }
+.as-complaint:has(.as-target-box) { border-left-color: var(--st-progress); }
+.as-target-box { background: color-mix(in srgb, var(--st-progress) 7%, var(--surface-2)); }
+.inbox-section .adm-panel-head h2 { display: flex; align-items: center; gap: 8px; }
+.inbox-empty {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 44px 16px; margin: 24px 0;
+  border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: color-mix(in srgb, var(--st-done) 5%, var(--surface));
+  color: var(--text-2);
+}
+.inbox-empty::before {
+  content: '✓'; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: linear-gradient(135deg, var(--success-bg), color-mix(in srgb, var(--success-text) 26%, var(--surface)));
+  color: var(--success-text); font-size: 26px; font-weight: 700;
+}
+
+/* ---------- планшет и телефон ---------- */
+@media (max-width: 900px) {
+  .adm-top { background: rgb(var(--surface-rgb) / .9); }
+  .admin-head h1 { font-size: 24px; }
+  .admin-head p { margin-bottom: 18px; }
+}
+@media (max-width: 640px) {
+  .adm-content { padding-inline: 12px; }
+  .adm-panel { padding: 14px 12px; }
+  .adm-panel-head { row-gap: 8px; }
+  .adm-tabs { margin-inline: -12px; padding-inline: 12px; }
+  .as-complaint { padding: 14px; }
+  .as-complaint-date { margin-left: 0; width: 100%; }
+  .as-complaint-actions > .adm-act-btn { flex: 1 1 140px; justify-content: center; }
+  .as-toolbar { flex-direction: column; align-items: stretch; }
+  .as-tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+  .as-tab { flex-shrink: 0; }
+  .as-add-btn { width: 100%; justify-content: center; }
+  .as-top { row-gap: 14px; }
+}
+
+/* ---------- кнопки действий в админке: крупнее, с заливкой по смыслу ---------- */
+.adm-act-btn { min-height: 40px; padding: 0 16px; border-radius: var(--r-md); font-size: 13px; font-weight: 600; gap: 8px; }
+.adm-act-btn.verify { border: 1px solid var(--line-success); background: color-mix(in srgb, var(--st-done) 11%, var(--surface)); color: var(--success-text); }
+.adm-act-btn.verify:hover:not(:disabled) { background: color-mix(in srgb, var(--st-done) 20%, var(--surface)); border-color: var(--st-done); }
+.adm-act-btn.block { border: 1px solid var(--line-danger); background: color-mix(in srgb, var(--danger) 9%, var(--surface)); color: var(--danger-text); }
+.adm-act-btn.block:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 18%, var(--surface)); border-color: var(--danger); }
+.adm-act-btn.unblock { border: 1px solid var(--line-success); background: color-mix(in srgb, var(--st-done) 11%, var(--surface)); color: var(--success-text); }
+.adm-act-btn.unverify, .adm-act-btn.dismiss { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-2); }
+.adm-act-btn.unverify:hover:not(:disabled), .adm-act-btn.dismiss:hover:not(:disabled) { background: var(--surface-3); }
+.adm-act-btn.docs { border: 1px solid color-mix(in srgb, var(--blue) 28%, var(--line)); background: color-mix(in srgb, var(--blue) 9%, var(--surface)); color: var(--blue); }
+.adm-act-btn.docs:hover:not(:disabled) { background: color-mix(in srgb, var(--blue) 18%, var(--surface)); border-color: var(--blue); }
+
+/* главное действие карточки («Одобрить», «Принять») — сплошная заливка */
+.inbox-section .adm-act-btn.verify {
+  border-color: transparent; color: #fff;
+  background: linear-gradient(135deg, var(--st-done), color-mix(in srgb, var(--st-done) 70%, var(--blue)));
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--st-done) 30%, transparent);
+}
+.inbox-section .adm-act-btn.verify:hover:not(:disabled) { filter: brightness(1.06); background: linear-gradient(135deg, var(--st-done), color-mix(in srgb, var(--st-done) 70%, var(--blue))); }
+
+/* иконки-кнопки в таблице пользователей */
+.adm-icon-btn { border-radius: var(--r-md); }
+.adm-icon-btn.verify, .adm-icon-btn.unblock { border-color: var(--line-success); background: color-mix(in srgb, var(--st-done) 10%, var(--surface)); color: var(--success-text); }
+.adm-icon-btn.block { border-color: var(--line-danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.adm-icon-btn.unverify { border-color: var(--line-strong); background: var(--surface-2); }
+
+/* карточка во входящих: действия отделены чертой и прижаты вправо на широком экране */
+.inbox-section .as-complaint { gap: 14px; padding: 18px 20px; }
+.inbox-section .as-complaint-actions { padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.inbox-section .adm-mini-avatar { width: 40px; height: 40px; font-size: 13px; background: linear-gradient(135deg, var(--accent-soft-2), var(--violet-soft)); color: var(--indigo); }
+.inbox-section .as-complaint-head b { font-size: 16px; }
+@media (min-width: 761px) {
+  .inbox-section .as-complaint-actions { justify-content: flex-end; }
+}
+@media (max-width: 640px) {
+  .adm-act-btn { min-height: 44px; }
+  .inbox-section .as-complaint { padding: 14px; }
+}

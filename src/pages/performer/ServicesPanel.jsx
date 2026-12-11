@@ -50,7 +50,7 @@ export default function ServicesPanel({ createRequest = 0, hideAdd = false }) {
   // кнопка «Добавить услугу» снаружи: при лимите вместо формы говорим, почему нельзя
   useEffect(() => {
     if (atLimit && createRequest > closedAt) {
-      show(`Непроверенный мастер может опубликовать не больше ${maxServices} услуг`, 'error')
+      show(`Непроверенный мастер может опубликовать не больше ${maxServices} услуг`, 'warning')
       setClosedAt(createRequest)
     }
   }, [atLimit, createRequest, closedAt, maxServices, show])
