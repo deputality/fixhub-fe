@@ -4,6 +4,7 @@ import { getAuditLog } from '../../api/admin'
 import { useAuthGuard } from '../../utils/useAuthGuard'
 import Pagination from '../../components/common/Pagination'
 import Select from '../../components/common/Select'
+import ScrollX from '../../components/common/ScrollX'
 import './AdminPage.css'
 import './AdminSections.css'
 
@@ -107,7 +108,7 @@ export default function AdminAudit() {
             </span>
           </div>
         ) : (
-          <div className="adm-table-wrap">
+          <ScrollX className="adm-table-wrap">
             <table className={`adm-table as-table-audit${loading ? ' is-loading' : ''}`}>
               <thead>
                 <tr>
@@ -141,7 +142,7 @@ export default function AdminAudit() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         )}
 
         <div className="adm-panel-foot">

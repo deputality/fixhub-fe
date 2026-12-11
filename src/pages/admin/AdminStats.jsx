@@ -4,6 +4,7 @@ import { getAdminStats } from '../../api/admin'
 import { useAuthGuard } from '../../utils/useAuthGuard'
 import './AdminPage.css'
 import './AdminSections.css'
+import ScrollX from '../../components/common/ScrollX'
 
 const STATUSES = [
   { key: 'New', label: 'Новые', color: '#3b82f6' },
@@ -142,7 +143,7 @@ export default function AdminStats() {
 
         <section className="adm-panel">
           <div className="adm-panel-head"><h2>Лучшие исполнители</h2></div>
-          <div className="adm-table-wrap">
+          <ScrollX className="adm-table-wrap">
             <table className="adm-table as-table-top">
               <thead>
                 <tr>
@@ -169,7 +170,7 @@ export default function AdminStats() {
                 )}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         </section>
       </div>
     </div>

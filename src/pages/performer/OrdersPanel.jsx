@@ -8,7 +8,7 @@ import { useToast } from '../../context/ToastContext'
 import { useAuthGuard } from '../../utils/useAuthGuard'
 import Button from '../../components/common/Button'
 import ChatButton from '../../components/chat/ChatButton'
-import OrderHistory from '../../components/orders/OrderHistory'
+import OrderTrack from '../../components/orders/OrderTrack'
 import ReasonModal from '../../components/common/ReasonModal'
 import OrderChat from '../../components/chat/OrderChat'
 import Pagination from '../../components/common/Pagination'
@@ -158,7 +158,12 @@ export default function OrdersPanel({ onChanged }) {
       )
     }
     if (order.status === 'Confirmed') {
-      return <Button loading={busy} onClick={() => run(order, startOrder, 'Работа начата')}>Начать работу</Button>
+      return (
+        <>
+          <Button loading={busy} onClick={() => run(order, startOrder, 'Работа начата')}>Начать работу</Button>
+          <button type="button" className="pf-btn-reject" disabled={busy} onClick={() => setRejectTarget(order)}>Отменить</button>
+        </>
+      )
     }
     if (order.status === 'InProgress') {
       return <Button loading={busy} onClick={() => run(order, completeOrder, 'Заказ выполнен')}>Завершить</Button>
@@ -211,7 +216,7 @@ export default function OrdersPanel({ onChanged }) {
             const desiredItem = order.items.find((i) => i.desiredDate)
             const desired = desiredItem?.desiredDate
             return (
-              <li key={order.id} className="pf-order">
+              <li key={order.id} className="pf-order" data-st={order.status}>
                 <div className="pf-order-main">
                   <span className="pf-order-icon"><Wrench size={24} strokeWidth={1.7} /></span>
                   <div className="pf-order-info">
@@ -225,7 +230,6 @@ export default function OrdersPanel({ onChanged }) {
                     {order.status === 'Cancelled' && order.cancelReason && (
                       <div className="cancel-reason"><b>Причина отмены:</b> {order.cancelReason}</div>
                     )}
-                    <OrderHistory orderId={order.id} />
                   </div>
                 </div>
 
@@ -251,6 +255,7 @@ export default function OrdersPanel({ onChanged }) {
                   {renderActions(order)}
                   <ChatButton count={unread[order.id]} onClick={() => setChatOrder(order)} />
                 </div>
+                <OrderTrack status={order.status} />
               </li>
             )
           })}

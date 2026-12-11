@@ -19,7 +19,9 @@
 .prof-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .prof-card { padding: 22px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-sm); animation: rise .6s var(--ease-out) .14s both; }
 .prof-card h2 { margin: 0 0 16px; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
-.prof-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+/* колонки сами перестраиваются по ширине карточки; min-width: 0 не даёт полям выпирать за её край */
+.prof-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.prof-fields > * { min-width: 0; }
 .prof-wide { grid-column: 1 / -1; }
 .prof-hint { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--text-faint); }
 .field-box:has(input:disabled) { background: var(--surface-2); color: var(--text-faint); }
@@ -47,9 +49,12 @@
 .prof-sk-head { height: 124px; border-radius: var(--r-lg); margin-bottom: 20px; }
 .prof-sk-card { height: 260px; border-radius: var(--r-lg); }
 
-@media (max-width: 1000px) {
-  .prof-grid { grid-template-columns: 1fr; }
+/* боковая карточка уходит под форму раньше, чем форме станет тесно: слева ещё стоит меню кабинета */
+@media (max-width: 1180px) {
+  .prof-grid { grid-template-columns: minmax(0, 1fr); }
   .prof-side { position: static; }
+}
+@media (max-width: 1000px) {
   .prof-numbers { padding-left: 0; border-left: none; width: 100%; }
 }
 @media (max-width: 640px) {

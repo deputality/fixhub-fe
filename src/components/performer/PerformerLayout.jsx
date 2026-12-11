@@ -11,7 +11,19 @@ import { useScrolled } from '../../utils/useScrolled'
 import NotificationsBell from '../layout/NotificationsBell'
 import ThemeToggle from '../common/ThemeToggle'
 import UserMenu from '../layout/UserMenu'
+import PageHero from '../layout/PageHero'
+import { plural } from '../../utils/plural'
 import './PerformerLayout.css'
+
+// Шапки разделов: у главной, профиля и настроек шапка своя, внутри страницы
+const HEROES = {
+  '/performer/services': { light: 'Мои', bold: 'услуги', lead: 'Добавляйте услуги, меняйте цены и управляйте видимостью в каталоге.' },
+  '/performer/portfolio': { bold: 'Портфолио', lead: 'Покажите клиентам примеры своих работ.' },
+  '/performer/orders': { light: 'Входящие', bold: 'заказы', lead: 'Подтверждайте заказы, начинайте работу и завершайте её.' },
+  '/performer/requests': { light: 'Запросы', bold: 'клиентов', lead: 'Предлагайте свою цену на задачи, которые подходят вам.' },
+  '/performer/schedule': { bold: 'Расписание', lead: 'Рабочие дни и время, в которое клиенты могут записаться.' },
+  '/performer/reviews': { bold: 'Отзывы', lead: 'Что клиенты говорят о вашей работе.' },
+}
 
 const SECTIONS = [
   { to: '/performer', label: 'Главная', icon: House },
@@ -125,6 +137,15 @@ export default function PerformerLayout() {
         </aside>
 
         <main className="pf-content">
+          {HEROES[current.to] && (
+            <PageHero
+              icon={current.icon}
+              light={HEROES[current.to].light}
+              bold={HEROES[current.to].bold}
+              lead={HEROES[current.to].lead}
+              badge={current.to === '/performer/orders' && newOrders > 0 ? `${newOrders} ${plural(newOrders, ['новый', 'новых', 'новых'])}` : null}
+            />
+          )}
           <Outlet context={{ stats, reloadStats }} />
         </main>
       </div>

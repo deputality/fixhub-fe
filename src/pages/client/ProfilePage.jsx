@@ -10,6 +10,7 @@ import { useAuthGuard } from '../../utils/useAuthGuard'
 import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
 import AccountSecurity from '../../components/account/AccountSecurity'
+import PageHero from '../../components/layout/PageHero'
 import './ProfilePage.css'
 
 function initials(name = '') {
@@ -144,12 +145,14 @@ export default function ProfilePage() {
 
   return (
     <div className="prof">
-      <h1 className="prof-title">Мой профиль</h1>
-      <p className="prof-lead">
-        {isPerformer
+      <PageHero
+        icon={User}
+        light="Мой"
+        bold="профиль"
+        lead={isPerformer
           ? 'Расскажите о себе, чтобы клиенты выбирали вас с уверенностью.'
           : 'Контактные данные, которые подставляются при оформлении заказа.'}
-      </p>
+      />
 
       <section className="prof-head">
         <span className="prof-avatar">{initials(profile.fullName)}</span>

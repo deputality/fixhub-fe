@@ -1,0 +1,51 @@
+/* ===== админка: тонкие скроллбары =====
+   Обычный скроллбар сайта (12 px, плотная дорожка) в админке с её таблицами и вложенными прокрутками
+   смотрится тяжело. Здесь он тонкий: дорожки нет, виден только полупрозрачный «ползунок», который при наведении
+   становится толще и синее. Работает в обеих темах, цвета берутся из токенов.
+   Область: любая страница, где есть .adm (в том числе окна и списки, вынесенные в конец body).
+   Подключать после admin-polish.css. */
+
+html:has(.adm) {
+  --adm-thumb: color-mix(in srgb, var(--text-muted) 34%, transparent);
+  --adm-thumb-hover: color-mix(in srgb, var(--blue) 72%, transparent);
+}
+
+/* Chrome, Edge, Safari */
+html:has(.adm)::-webkit-scrollbar,
+html:has(.adm) *::-webkit-scrollbar { width: 10px; height: 10px; }
+
+html:has(.adm)::-webkit-scrollbar-track,
+html:has(.adm) *::-webkit-scrollbar-track { background: transparent; }
+
+/* прозрачная рамка вокруг ползунка делает его тоньше самой полосы: видно 6 px из 10 */
+html:has(.adm)::-webkit-scrollbar-thumb,
+html:has(.adm) *::-webkit-scrollbar-thumb {
+  background: var(--adm-thumb); background-clip: padding-box;
+  border: 2px solid transparent; border-radius: var(--r-pill);
+}
+/* при наведении рамка тоньше, поэтому ползунок «вырастает» до 8 px */
+html:has(.adm)::-webkit-scrollbar-thumb:hover,
+html:has(.adm) *::-webkit-scrollbar-thumb:hover {
+  background: var(--adm-thumb-hover); background-clip: padding-box; border-width: 1px;
+}
+html:has(.adm)::-webkit-scrollbar-thumb:active,
+html:has(.adm) *::-webkit-scrollbar-thumb:active {
+  background: var(--blue); background-clip: padding-box; border-width: 1px;
+}
+
+html:has(.adm)::-webkit-scrollbar-button,
+html:has(.adm) *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+html:has(.adm)::-webkit-scrollbar-corner,
+html:has(.adm) *::-webkit-scrollbar-corner { background: transparent; }
+
+/* Firefox и остальные, кто не понимает ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+  html:has(.adm), html:has(.adm) * { scrollbar-width: thin; scrollbar-color: var(--adm-thumb) transparent; }
+}
+
+/* полоса таблицы не липнет к последней строке */
+.adm-table-wrap { padding-bottom: 8px; }
+
+/* вкладки на телефоне прокручиваются свайпом, полоса под ними не нужна */
+.adm-tabs, .as-tabs { scrollbar-width: none; }
+.adm-tabs::-webkit-scrollbar, .as-tabs::-webkit-scrollbar { display: none; }

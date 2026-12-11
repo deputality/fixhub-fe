@@ -1,105 +1,162 @@
-/* ===== цвет и акценты кабинетов мастера и клиента =====
-   Только токены и color-mix от них, поэтому светлая и тёмная темы работают без отдельных правил.
+/* ===== кабинеты мастера и клиента: оформление =====
+   Тот же язык, что и в админке (admin-theme.css): плоские поверхности и тонкие линии вместо градиентов и свечений,
+   синий только для действий, выбранное выделяется нейтрально и контрастно, цифры моноширинные.
+   Только токены и color-mix от них: светлая и тёмная темы работают без отдельных правил.
+
+   Все селекторы начинаются с html: это контекстные переопределения поверх файлов страниц (их не считает
+   `npm run lint:css`), и они не зависят от порядка, в котором сборщик склеит CSS.
    Подключать после responsive-panels.css. */
 
-/* ---------- фон страницы: лёгкое свечение (в тёмной теме оно уже есть в theme.css) ---------- */
-html:not([data-theme="dark"]) body {
-  background:
-    radial-gradient(900px 480px at 100% -8%, color-mix(in srgb, var(--indigo) 9%, transparent), transparent 62%),
-    radial-gradient(800px 480px at -8% 28%, color-mix(in srgb, var(--blue) 9%, transparent), transparent 62%),
-    var(--bg);
-  background-attachment: fixed;
+html {
+  --cab-sh: 0 1px 2px color-mix(in srgb, var(--ink-bg) 5%, transparent), 0 1px 1px color-mix(in srgb, var(--ink-bg) 3%, transparent);
+  --cab-hover: color-mix(in srgb, var(--text) 4%, transparent);
+  --cab-row-hover: color-mix(in srgb, var(--text) 2.5%, transparent);
 }
 
-/* ---------- заголовки страниц: от тёмного текста к синему ---------- */
-.ord-page h1, .pf-title, .prof-title, .cart-heading {
-  background: linear-gradient(100deg, var(--text) 35%, var(--blue) 120%);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent; color: transparent;
+/* ---------- заголовки страниц: сплошной цвет, плотная посадка ---------- */
+html .ord-page h1, html .pf-title, html .prof-title, html .cart-heading {
+  font-weight: 700; letter-spacing: -.032em; line-height: 1.1; color: var(--text);
+}
+html .pf-lead, html .ord-lead, html .cart-sub { max-width: 64ch; line-height: 1.55; color: var(--text-muted); }
+
+/* ---------- боковое меню: выбранный пункт — «приподнятая» карточка, синий только у значка ---------- */
+html .cab-side a, html .cab-side button, html .pf-nav a, html .pf-nav button {
+  font-weight: 500; color: var(--text-2); transition: background .15s, color .15s, box-shadow .15s;
+}
+html .cab-side svg, html .pf-nav svg { color: var(--text-faint); transition: color .15s; }
+html .cab-side a:hover, html .cab-side button:hover, html .pf-nav a:hover, html .pf-nav button:hover {
+  background: var(--cab-hover); color: var(--text); transform: none;
+}
+html .cab-side a:hover svg, html .pf-nav a:hover svg, html .cab-side button:hover svg, html .pf-nav button:hover svg { color: var(--text-2); }
+html .cab-side a.active, html .pf-nav a.active {
+  background: var(--surface); color: var(--text); font-weight: 600;
+  box-shadow: 0 0 0 1px var(--line), var(--cab-sh);
+}
+html .cab-side a.active svg, html .pf-nav a.active svg { color: var(--blue); }
+html .pf-sep { background: var(--line-soft); }
+html .pf-me-name { font-weight: 600; letter-spacing: -.01em; }
+
+/* ---------- карточки и панели: без цветных полос ---------- */
+html .pf-panel, html .ord-panel, html .prof-card, html .pf-stat, html .cart-panel, html .prof-head {
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--cab-sh);
+}
+html .pf-panel h2, html .prof-card h2 { font-weight: 600; letter-spacing: -.02em; }
+
+/* ---------- статистика мастера ---------- */
+html .pf-stats { gap: 12px; }
+html .pf-stat { transition: border-color .2s; }
+html .pf-stat:hover { transform: none; box-shadow: var(--cab-sh); border-color: var(--line-strong); }
+html .pf-stat-icon { width: 48px; height: 48px; border-radius: var(--r-md); box-shadow: none; }
+html .pf-stat:hover .pf-stat-icon { transform: none; }
+html .pf-stat-icon.pf-tone-green { background: color-mix(in srgb, var(--st-done) 12%, var(--surface)); color: var(--success-text); }
+html .pf-stat-icon.pf-tone-blue { background: color-mix(in srgb, var(--blue) 11%, var(--surface)); color: var(--blue); }
+html .pf-stat-icon.pf-tone-amber { background: color-mix(in srgb, var(--st-progress) 14%, var(--surface)); color: var(--warning-text); }
+html .pf-stat-label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+html .pf-stat-value { font-size: 30px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+
+/* ---------- вкладки с бегунком: бегунок нейтральный, без свечения ---------- */
+html .pf-tabs { box-shadow: var(--cab-sh); }
+html .pf-tab-pill { background: var(--text); box-shadow: none; }
+html .pf-tabs button { font-weight: 500; }
+html .pf-tabs button:hover:not(.active) { color: var(--text); }
+html .pf-tabs button.active { color: var(--surface); }
+
+/* ---------- фильтры-«таблетки» ---------- */
+html .pf-chip, html .ord-chip {
+  border-color: var(--line); background: var(--surface); color: var(--text-2); font-weight: 500;
+  transition: background .15s, color .15s, border-color .15s;
+}
+html .pf-chip:hover, html .ord-chip:hover { transform: none; background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
+html .pf-chip.active, html .ord-chip.active {
+  background: var(--text); border-color: var(--text); color: var(--surface); box-shadow: none;
 }
 
-/* ---------- боковое меню: активный пункт с цветной полоской ---------- */
-.cab-side a.active, .pf-nav a.active {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--blue) 16%, var(--surface)), color-mix(in srgb, var(--blue) 5%, var(--surface)));
-  box-shadow: inset 3px 0 0 var(--blue);
+/* ---------- строки списков ---------- */
+/* без скругления: иначе нижний разделитель строки загибается на краях */
+html .ord-row, html .pf-order, html .pf-service {
+  margin-inline: -10px; padding-inline: 10px; border-radius: 0;
+  transition: background .12s, opacity .25s;
 }
-.cab-side a.active svg, .pf-nav a.active svg { color: var(--blue); }
+html .ord-row:hover, html .pf-order:hover, html .pf-service:hover { background: var(--cab-row-hover); }
+html .ord-head { color: var(--text-faint); font-size: 12.5px; font-weight: 500; }
+html .ord-row, html .pf-order-sum, html .pf-service-price, html .summary-total { font-variant-numeric: tabular-nums; }
 
-/* ---------- карточки: тонкая цветная полоска сверху ---------- */
-.pf-panel, .ord-panel, .prof-card, .pf-stat, .cart-panel {
-  background:
-    linear-gradient(90deg, var(--blue), var(--indigo)) top / 100% 3px no-repeat,
-    var(--surface);
-  border-color: color-mix(in srgb, var(--blue) 10%, var(--line));
+/* ---------- статусы заказа: мягкая подложка с точкой вместо сплошной заливки ---------- */
+html .ord-status, html .pf-status { --s: var(--text-muted); }
+html .ord-st-new, html .pf-st-new { --s: var(--st-new); }
+html .ord-st-confirmed, html .pf-st-confirmed { --s: var(--st-confirmed); }
+html .ord-st-progress, html .pf-st-progress { --s: var(--st-progress); }
+html .ord-st-done, html .pf-st-done { --s: var(--st-done); }
+html .ord-st-cancelled, html .pf-st-cancelled { --s: var(--st-cancelled); }
+html .ord-status, html .pf-status {
+  display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 9px;
+  background: color-mix(in srgb, var(--s) 12%, transparent); color: color-mix(in srgb, var(--s) 72%, var(--text));
+  font-size: 12.5px; font-weight: 500; letter-spacing: 0; box-shadow: none;
 }
-
-/* ---------- статистика мастера: цветные значки ---------- */
-.pf-stat-icon { box-shadow: 0 6px 14px color-mix(in srgb, currentColor 22%, transparent); }
-.pf-stat-icon.pf-tone-green { background: linear-gradient(135deg, var(--success-bg), color-mix(in srgb, var(--success-text) 26%, var(--surface))); }
-.pf-stat-icon.pf-tone-blue { background: linear-gradient(135deg, var(--accent-soft-2), color-mix(in srgb, var(--blue) 30%, var(--surface))); }
-.pf-stat-icon.pf-tone-amber { background: linear-gradient(135deg, var(--warning-bg), color-mix(in srgb, var(--warning-text) 28%, var(--surface))); }
-.pf-stat-icon.pf-tone-amber { color: var(--warning-text); }
-
-/* ---------- фильтры: выбранный — градиентом, остальные с мягким наведением ---------- */
-.pf-chip, .ord-chip { background: color-mix(in srgb, var(--blue) 3%, var(--surface)); }
-.pf-chip:hover, .ord-chip:hover { background: var(--accent-soft); }
-.pf-chip.active, .ord-chip.active { background: var(--grad); border-color: transparent; color: #fff; }
-
-/* ---------- строки списков: подсветка при наведении ---------- */
-.ord-row, .pf-order, .pf-service {
-  margin-inline: -10px; padding-inline: 10px; border-radius: var(--r-md);
-  transition: background .2s, opacity .25s;
+html .ord-status::before, html .pf-status::before {
+  content: ''; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--s);
 }
-.ord-row:hover, .pf-order:hover, .pf-service:hover { background: color-mix(in srgb, var(--blue) 5%, var(--surface)); }
-
-/* ---------- статусы заказа: градиент и мягкое свечение ---------- */
-.ord-status, .pf-status { font-weight: 600; letter-spacing: .01em; box-shadow: 0 4px 10px color-mix(in srgb, var(--s) 32%, transparent); }
-.ord-st-new, .pf-st-new { --s: var(--st-new); }
-.ord-st-confirmed, .pf-st-confirmed { --s: var(--st-confirmed); }
-.ord-st-progress, .pf-st-progress { --s: var(--st-progress); }
-.ord-st-done, .pf-st-done { --s: var(--st-done); }
-.ord-st-cancelled, .pf-st-cancelled { --s: var(--st-cancelled); }
-.ord-st-new, .ord-st-confirmed, .ord-st-progress, .ord-st-done, .ord-st-cancelled,
-.pf-st-new, .pf-st-confirmed, .pf-st-progress, .pf-st-done, .pf-st-cancelled {
-  background: linear-gradient(135deg, var(--s), color-mix(in srgb, var(--s) 72%, var(--indigo)));
-}
-.ord-st-progress, .pf-st-progress { background: linear-gradient(135deg, var(--s), color-mix(in srgb, var(--s) 78%, var(--danger))); }
 
 /* ---------- кнопки ---------- */
-.ord-btn-review { background: var(--grad); box-shadow: 0 4px 12px color-mix(in srgb, var(--blue) 28%, transparent); }
-.ord-btn-review:hover:not(:disabled) { background: var(--grad); filter: brightness(1.08); }
-.ord-btn-review:disabled { background: var(--surface-3); color: var(--text-faint); box-shadow: none; }
-.ord-btn-cancel:hover { background: var(--danger-bg); border-color: var(--danger); }
-.ord-btn-off { background: var(--surface-2); }
-.chat-btn { background: color-mix(in srgb, var(--blue) 5%, var(--surface)); color: var(--blue); }
-.pf-btn-reject:hover:not(:disabled) { border-color: var(--danger); }
-.pf-icon-btn { background: color-mix(in srgb, var(--blue) 3%, var(--surface)); }
+html .ord-btn { font-weight: 500; }
+html .ord-btn:hover:not(:disabled) { transform: none; }
+html .ord-btn:active:not(:disabled) { transform: translateY(1px); }
+html .ord-btn-review { background: var(--blue); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent); }
+html .ord-btn-review:hover:not(:disabled) { background: var(--blue-600); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent); filter: none; }
+html .ord-btn-review:disabled { background: var(--surface-3); color: var(--text-faint); box-shadow: none; }
+html .ord-btn-cancel { border-color: var(--line-danger); color: var(--danger-text); }
+html .ord-btn-cancel:hover { background: color-mix(in srgb, var(--danger) 7%, var(--surface)); border-color: var(--danger); }
+html .ord-btn-off { background: var(--surface-2); border-color: var(--line); }
+html .chat-btn { border-color: var(--line); background: var(--surface); color: var(--blue); font-weight: 500; }
+html .chat-btn:hover { transform: none; background: var(--surface-2); border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); }
+html .pf-btn-reject { border-color: var(--line-danger); color: var(--danger-text); }
+html .pf-btn-reject:hover:not(:disabled) { transform: none; background: color-mix(in srgb, var(--danger) 7%, var(--surface)); border-color: var(--danger); }
+html .pf-icon-btn { background: var(--surface); }
+html .pf-icon-btn:hover:not(:disabled) { transform: none; background: var(--surface-2); border-color: var(--line-strong); color: var(--text); }
 
-/* ---------- значки и аватары ---------- */
-.pf-order-icon { background: linear-gradient(135deg, var(--accent-soft-2), color-mix(in srgb, var(--indigo) 22%, var(--surface))); color: var(--indigo); }
-.ord-master .avatar, .pf-order-client .avatar, .pf-review .avatar {
-  background: linear-gradient(135deg, var(--accent-soft-2), var(--violet-soft)); color: var(--indigo);
+/* ---------- значки и аватары: плоская подложка ---------- */
+html .pf-order-icon { background: color-mix(in srgb, var(--blue) 10%, var(--surface)); color: var(--blue); }
+html .ord-master .avatar, html .pf-order-client .avatar, html .pf-review .avatar {
+  background: var(--accent-soft-2); color: var(--blue); font-weight: 600;
 }
-.pf-visible.on { padding: 3px 10px; border-radius: var(--r-pill); background: var(--success-bg); }
-.pf-visible.off { padding: 3px 10px; border-radius: var(--r-pill); background: var(--surface-3); }
-.pf-tag { background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+html .prof-avatar { background: var(--accent-soft-2); color: var(--blue); font-weight: 600; box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line); }
+html .pf-visible.on { display: inline-flex; padding: 3px 10px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--st-done) 12%, transparent); }
+html .pf-visible.off { display: inline-flex; padding: 3px 10px; border-radius: var(--r-pill); background: var(--surface-3); }
+html .pf-tag { font-weight: 500; background: color-mix(in srgb, var(--c) 12%, transparent); }
 
 /* ---------- заявки на цену ---------- */
-.rq-card { border-left: 3px solid var(--blue); background: linear-gradient(90deg, color-mix(in srgb, var(--blue) 4%, var(--surface)), var(--surface) 40%); }
-.rq-card:has(.rq-status.Chosen) { border-left-color: var(--success-text); background: linear-gradient(90deg, color-mix(in srgb, var(--success-text) 6%, var(--surface)), var(--surface) 40%); }
-.rq-card:has(.rq-status.Cancelled) { border-left-color: var(--danger); background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 5%, var(--surface)), var(--surface) 40%); opacity: .85; }
-.rq-offer-price { color: var(--blue); }
-.rq-mine { background: color-mix(in srgb, var(--blue) 6%, var(--surface)); border: 1px solid color-mix(in srgb, var(--blue) 14%, var(--line)); }
+html .rq-card { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--cab-sh); transition: border-color .2s; }
+html .rq-card:hover { border-color: var(--line-strong); }
+html .rq-card:has(.rq-status.Chosen) { border-color: var(--line-success); }
+html .rq-card:has(.rq-status.Cancelled) { opacity: .8; }
+html .rq-status { font-weight: 500; }
+html .rq-offer-price { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+html .rq-mine { background: var(--surface-2); border: 1px solid var(--line); }
 
 /* ---------- отзывы ---------- */
-.pf-rating-pill { background: linear-gradient(135deg, var(--warning-bg), color-mix(in srgb, var(--warning-text) 16%, var(--surface))); }
-.rv-reply { background: color-mix(in srgb, var(--blue) 7%, var(--surface)); }
+html .pf-rating-pill { background: color-mix(in srgb, var(--st-progress) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--st-progress) 22%, var(--line)); }
+html .pf-rating-pill b { font-variant-numeric: tabular-nums; }
+html .rv-reply { border-left: 2px solid var(--line-strong); background: var(--surface-2); }
 
 /* ---------- пустые состояния ---------- */
-.empty { border-radius: var(--r-lg); background: color-mix(in srgb, var(--blue) 3%, var(--surface)); }
-.empty > svg { box-sizing: content-box; padding: 16px; border-radius: 50%; color: var(--blue);
-  background: linear-gradient(135deg, var(--accent-soft-2), color-mix(in srgb, var(--indigo) 18%, var(--surface))); }
+html .empty { border-radius: var(--r-lg); }
+html .empty > svg {
+  box-sizing: content-box; padding: 14px; border-radius: 50%; color: var(--text-muted);
+  background: var(--surface-2); box-shadow: 0 0 0 1px var(--line);
+}
 
 /* ---------- профиль клиента ---------- */
-.prof-head { background: linear-gradient(120deg, color-mix(in srgb, var(--blue) 9%, var(--surface)), var(--surface) 55%); }
-.prof-numbers b { color: var(--blue); }
+html .prof-numbers b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* ---------- пагинация в кабинетах: без прыжков и свечения ---------- */
+html .cab .page-btn, html .pf .page-btn { font-weight: 500; font-variant-numeric: tabular-nums; }
+html .cab .page-btn:hover:not(:disabled), html .pf .page-btn:hover:not(:disabled) { transform: none; background: var(--surface-3); color: var(--text); }
+html .cab .page-btn:active:not(:disabled), html .pf .page-btn:active:not(:disabled) { transform: none; }
+html .cab .page-btn.active, html .pf .page-btn.active { transform: none; background: var(--text); color: var(--surface); box-shadow: none; }
+
+/* ---------- планшет: разделы кабинета лентой над содержимым ---------- */
+@media (max-width: 900px) {
+  html .cab-side a, html .cab-side button { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  html .cab-side a.active { background: var(--text); color: var(--surface); box-shadow: none; }
+  html .cab-side a.active svg { color: var(--surface); }
+}

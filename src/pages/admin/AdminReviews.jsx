@@ -7,6 +7,7 @@ import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import Pagination from '../../components/common/Pagination'
 import ReasonModal from '../../components/common/ReasonModal'
 import Select from '../../components/common/Select'
+import ScrollX from '../../components/common/ScrollX'
 import { ReviewPhotos, ReviewReply } from '../../components/feedback/ReviewExtras'
 import './AdminPage.css'
 import './AdminSections.css'
@@ -141,7 +142,7 @@ export default function AdminReviews() {
             </span>
           </div>
         ) : (
-          <div className="adm-table-wrap">
+          <ScrollX className="adm-table-wrap">
             <table className={`adm-table as-table-reviews${loading ? ' is-loading' : ''}`}>
               <thead>
                 <tr>
@@ -201,7 +202,7 @@ export default function AdminReviews() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         )}
 
         <div className="adm-panel-foot">

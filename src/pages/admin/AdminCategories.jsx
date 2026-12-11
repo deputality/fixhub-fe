@@ -11,8 +11,10 @@ import Button from '../../components/common/Button'
 import Input from '../../components/common/Input'
 import Modal from '../../components/common/Modal'
 import Select from '../../components/common/Select'
+import ScrollX from '../../components/common/ScrollX'
 import './AdminPage.css'
 import './AdminSections.css'
+import CountUp from '../../components/common/CountUp'
 
 const TABS = [
   { value: 'all', label: 'Все' },
@@ -93,7 +95,7 @@ function StatCard({ icon, tone, label, value, note, loading }) {
           </>
         ) : (
           <>
-            <div className="adm-stat-value">{value}</div>
+            <div className="adm-stat-value"><CountUp value={value} /></div>
             <div className="adm-stat-note">{note}</div>
           </>
         )}
@@ -405,7 +407,7 @@ export default function AdminCategories() {
             </span>
           </div>
         ) : (
-          <div className="adm-table-wrap">
+          <ScrollX className="adm-table-wrap">
             <table className="adm-table as-table-cats">
               <thead>
                 <tr>
@@ -466,7 +468,7 @@ export default function AdminCategories() {
                 )}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         )}
 
         <div className="adm-panel-foot">

@@ -1,0 +1,430 @@
+/* ===== кабинеты: «синий» слой =====
+   Палитра: белый, серый и оттенки синего (небесный, лазурный, глубокий, тёмно-синий).
+   Что здесь:
+   1. синяя шапка раздела (PageHero) с круглой иконкой, счётчиком и лёгкой/жирной типографикой;
+   2. меню-колонка тёмно-синего цвета у клиента и мастера (как в админке);
+   3. статусы заказа по шкале синего + цветная полоса слева в строке;
+   4. шапка таблицы: голубая заливка, капс с разрядкой;
+   5. трек заказа (4 точки) и крупная карточка активного заказа;
+   6. акцентная карточка статистики.
+   Селекторы начинаются с html: это контекстные переопределения, они сильнее файлов страниц
+   и не зависят от порядка сборки. Подключать самым последним (после human.css). */
+
+html {
+  --side-bg: #0b1a4a;       /* меню-колонка, как в админке */
+  --side-ink: #dbe6ff;      /* текст в меню-колонке */
+  --side-ink-dim: #9db8e8;
+  --num: var(--azure);      /* крупные цифры (суммы) */
+
+  /* статусы заказа: точка/полоса (--ord-*) и цвет текста на мягкой подложке (--ord-*-ink) */
+  --ord-new: #7db3e8;        --ord-new-ink: #1f5f9e;
+  --ord-confirmed: #2f6fd6;  --ord-confirmed-ink: #1d4fa8;
+  --ord-progress: #0b3b94;   --ord-progress-ink: #0b3b94;
+  --ord-done: #0b1f6b;       --ord-done-ink: #0b1f6b;
+  --ord-cancelled: #94a3b8;  --ord-cancelled-ink: #5b6a80;
+
+  --hero-grad: linear-gradient(115deg, #0b1f6b 0%, #0b3b94 42%, #2f6fd6 100%);
+  --hero-lap: 40px;          /* на сколько белая карточка наезжает на шапку */
+}
+html[data-theme="dark"] {
+  --num: var(--blue);
+  --side-bg: #0f1a3d;
+  --ord-new: #9cc7f2;        --ord-new-ink: #a9d0fa;
+  --ord-confirmed: #6aa3f5;  --ord-confirmed-ink: #8fb9f8;
+  --ord-progress: #4a86e8;   --ord-progress-ink: #8db3f5;
+  --ord-done: #3d6bd6;       --ord-done-ink: #9db8f2;
+  --ord-cancelled: #7f8aa0;  --ord-cancelled-ink: #98a3b5;
+  --hero-grad: linear-gradient(115deg, #0a1642 0%, #0b2a6e 45%, #1f4fa8 100%);
+}
+
+/* ---------- 0. убираем «пятно» за первой буквой заголовка ---------- */
+html .adm .admin-head h1::before, html .ord-page h1::before, html .prof-title::before, html .cart-heading::before { content: none; }
+
+/* ---------- 1. шапка раздела ---------- */
+html .ph {
+  position: relative; overflow: hidden; isolation: isolate; margin-bottom: 20px;
+  padding: 28px 32px 30px; border-radius: var(--r-lg); color: #fff;
+  background: var(--hero-grad); box-shadow: var(--sh-md);
+  animation: bl-rise .6s var(--ease-out) both;
+}
+html .ph--lap { padding-bottom: calc(30px + var(--hero-lap)); margin-bottom: 0; }
+html .ph::before, html .ph::after { content: ''; position: absolute; z-index: var(--z-behind); border-radius: 50%; pointer-events: none; }
+html .ph::before { width: 360px; height: 360px; right: -90px; top: -190px; background: radial-gradient(circle, rgb(125 179 232 / .42), transparent 68%); }
+html .ph::after { width: 280px; height: 280px; left: 36%; bottom: -190px; background: radial-gradient(circle, rgb(47 111 214 / .55), transparent 70%); }
+
+html .ph-main { display: flex; align-items: center; gap: 18px; min-width: 0; }
+html .ph-icon {
+  width: 60px; height: 60px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: rgb(255 255 255 / .14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); color: #fff;
+}
+html .ph-text { min-width: 0; flex: 1; }
+/* типографика: первое слово лёгкое, остальное жирное */
+html .ph h1 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); font-weight: 300; letter-spacing: -.028em; line-height: 1.08; color: #fff; }
+html .ph h1 b { font-weight: 800; }
+html .ph-lead { margin: 8px 0 0; max-width: 60ch; font-size: 15px; line-height: 1.5; color: #cfe0ff; }
+html .ph-badge {
+  flex-shrink: 0; align-self: flex-start; padding: 7px 16px; border-radius: var(--r-pill); white-space: nowrap;
+  background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .26);
+  font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: #fff;
+}
+html .ph-action { flex-shrink: 0; }
+html .ph-action .btn, html .ph-action .btn-primary {
+  background: #fff; color: var(--deep); border-color: #fff; box-shadow: 0 6px 16px rgb(2 6 23 / .22);
+}
+html .ph-action .btn:hover { background: #eaf1ff; color: var(--navy); }
+html .ph-body { position: relative; margin-top: 22px; }
+
+/* фильтры-«таблетки» прямо на синем */
+html .ph .ord-filters { margin: 0; gap: 8px; }
+html .ph .ord-chip { min-height: var(--ctl-h-sm); padding: 0 18px; border: none; background: rgb(255 255 255 / .12); color: #e6efff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
+html .ph .ord-chip:hover { background: rgb(255 255 255 / .22); color: #fff; border: none; }
+html .ph .ord-chip.active { background: #fff; color: var(--deep); box-shadow: 0 4px 12px rgb(2 6 23 / .22); }
+/* вкладки «Услуги / Мастера» */
+html .ph .fv-tabs { margin: 0; background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+html .ph .fv-tabs button { color: #e6efff; }
+html .ph .fv-tabs button:hover { color: #fff; }
+html .ph .fv-tabs button.active { background: #fff; color: var(--deep); }
+html .ph .fv-tabs button span { background: rgb(255 255 255 / .2); color: inherit; }
+html .ph .fv-tabs button.active span { background: var(--accent-soft-2); color: var(--deep); }
+/* рукописная пометка в приветствии мастера */
+html .ph .hand-note { margin: 12px 0 0; color: #cfe0ff; font-size: 24px; animation: none; transform: none; }
+
+/* картинка мастера */
+html .ph-img { position: absolute; z-index: var(--z-behind); right: 28px; bottom: 0; height: 218px; width: auto; filter: drop-shadow(0 14px 22px rgb(2 6 23 / .35)); pointer-events: none; }
+html .ph--img { min-height: 236px; }
+html .ph--img .ph-main { padding-right: 250px; }
+html .ph--img .ph-body { padding-right: 250px; }
+
+/* белая карточка наезжает на шапку снизу */
+html .ph--lap + * { position: relative; z-index: var(--z-raised); margin-top: calc(var(--hero-lap) * -1); }
+html .ph--lap + .ord-panel, html .ph--lap + .pf-panel, html .ph--lap + .prof-head, html .ph--lap + .pf-stats { box-shadow: var(--sh-md); }
+
+/* админка: те же шапки только стилями */
+html .adm .admin-head {
+  position: relative; overflow: hidden; isolation: isolate; margin-bottom: 22px; padding: 22px 28px; border-radius: var(--r-lg);
+  background: var(--hero-grad); box-shadow: var(--sh-md); color: #fff;
+}
+html .adm .admin-head::after { content: ''; position: absolute; z-index: var(--z-behind); right: -80px; top: -160px; width: 340px; height: 340px; border-radius: 50%;
+  background: radial-gradient(circle, rgb(125 179 232 / .4), transparent 68%); }
+html .adm .admin-head h1 { color: #fff; font-weight: 800; letter-spacing: -.02em; }
+html .adm .admin-head p { margin: 6px 0 0; color: #cfe0ff; }
+html .adm .as-top .admin-head { flex: 1; min-width: 0; }
+
+/* ---------- 2. меню-колонка (компьютер) ---------- */
+@media (min-width: 901px) {
+  html .cab .cab-side { padding: 32px 0 56px; }
+  html .cab .cab-side nav, html .pf .pf-side-inner {
+    padding: 14px 10px; border-radius: var(--r-lg); background: var(--side-bg); box-shadow: var(--sh-md);
+  }
+  html .pf .pf-side { padding: 32px 0 56px; }
+  html .pf .pf-side-inner { top: 98px; }
+  html .pf .pf-me { padding: 6px 10px 16px; margin-bottom: 8px; border-bottom: 1px solid rgb(255 255 255 / .1); }
+  html .pf .pf-me-name { color: #fff; }
+  html .pf .pf-me-role { color: var(--side-ink-dim); }
+  html .pf .pf-sep { background: rgb(255 255 255 / .1); }
+
+  html .cab .cab-side a, html .cab .cab-side button, html .pf .pf-nav a, html .pf .pf-nav button { color: var(--side-ink); }
+  html .cab .cab-side svg, html .pf .pf-nav svg { color: var(--side-ink-dim); }
+  html .cab .cab-side a:hover, html .cab .cab-side button:hover, html .pf .pf-nav a:hover, html .pf .pf-nav button:hover {
+    background: rgb(255 255 255 / .09); color: #fff;
+  }
+  html .cab .cab-side a:hover svg, html .cab .cab-side button:hover svg, html .pf .pf-nav a:hover svg, html .pf .pf-nav button:hover svg { color: #fff; }
+  html .cab .cab-side a.active, html .pf .pf-nav a.active {
+    background: var(--azure); color: #fff; box-shadow: 0 6px 16px rgb(47 111 214 / .4);
+  }
+  html .cab .cab-side a.active svg, html .pf .pf-nav a.active svg { color: #fff; }
+}
+/* планшет: лента разделов над содержимым, активный — синий */
+@media (max-width: 900px) {
+  html .cab .cab-side a.active { background: var(--azure); color: #fff; }
+  html .cab .cab-side a.active svg { color: #fff; }
+}
+
+/* ---------- 3. статусы заказа по шкале синего ---------- */
+html [data-st="New"], html .ord-st-new, html .pf-st-new { --s: var(--ord-new); --s-ink: var(--ord-new-ink); }
+html [data-st="Confirmed"], html .ord-st-confirmed, html .pf-st-confirmed { --s: var(--ord-confirmed); --s-ink: var(--ord-confirmed-ink); }
+html [data-st="InProgress"], html .ord-st-progress, html .pf-st-progress { --s: var(--ord-progress); --s-ink: var(--ord-progress-ink); }
+html [data-st="Completed"], html .ord-st-done, html .pf-st-done { --s: var(--ord-done); --s-ink: var(--ord-done-ink); }
+html [data-st="Cancelled"], html .ord-st-cancelled, html .pf-st-cancelled { --s: var(--ord-cancelled); --s-ink: var(--ord-cancelled-ink); }
+html .ord-status, html .pf-status { background: color-mix(in srgb, var(--s) 16%, transparent); color: var(--s-ink); font-weight: 600; }
+
+/* цветная полоса слева в строке заказа */
+html .ord-row[data-st], html .pf-order[data-st] { position: relative; }
+html .ord-row[data-st]::before, html .pf-order[data-st]::before {
+  content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: var(--r-pill); background: var(--s);
+}
+
+/* ---------- 4. шапка таблицы ---------- */
+html .ord-head {
+  margin: 8px -10px 4px; padding: 12px 10px; border-bottom: none; border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--sky) 24%, var(--surface)); color: var(--deep);
+  font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+html[data-theme="dark"] .ord-head { background: color-mix(in srgb, var(--azure) 22%, var(--surface)); color: var(--text-accent); }
+
+/* суммы: крупнее и синие */
+html .ord-sum, html .pf-order-sum { color: var(--num); font-size: 19px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+
+/* ---------- 5а. трек заказа ---------- */
+html .ord-track { display: flex; align-items: center; grid-column: 1 / -1; margin: 6px 0 0; padding: 0; list-style: none; }
+html .ord-track li { position: relative; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; font-size: 12px; font-weight: 500; color: var(--text-faint); white-space: nowrap; }
+html .ord-track li:last-child { flex: none; }
+html .ord-track li:not(:last-child)::after {
+  content: ''; flex: 1; min-width: 14px; height: 2px; margin: 0 10px 0 2px; border-radius: var(--r-pill); background: var(--line);
+}
+html .ord-track li.done::after { background: var(--azure); }
+html .ord-track-dot {
+  width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: var(--surface); box-shadow: inset 0 0 0 2px var(--line-strong); color: #fff; transition: background .3s, box-shadow .3s;
+}
+html .ord-track li.done .ord-track-dot { background: var(--azure); box-shadow: none; }
+html .ord-track li.now .ord-track-dot { background: var(--surface); box-shadow: inset 0 0 0 5px var(--azure), 0 0 0 4px color-mix(in srgb, var(--azure) 22%, transparent); }
+html .ord-track li.done, html .ord-track li.now { color: var(--text-2); }
+html .ord-track li.now { color: var(--num); font-weight: 700; }
+html .ord-track--lg { margin: 18px 0 4px; }
+html .ord-track--lg li { font-size: 13px; }
+html .ord-track--lg .ord-track-dot { width: 22px; height: 22px; }
+html .ord-track--lg li.now .ord-track-dot { box-shadow: inset 0 0 0 6px var(--azure), 0 0 0 5px color-mix(in srgb, var(--azure) 22%, transparent); }
+html .ord-row > .ord-track, html .pf-order > .ord-track { grid-column: 1 / -1; grid-row: auto; }
+
+/* ---------- 5б. крупная карточка активного заказа ---------- */
+html .ord-hero {
+  position: relative; display: grid; grid-template-columns: 260px minmax(0, 1fr); overflow: hidden; margin-bottom: 16px;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-md);
+  animation: bl-rise .6s var(--ease-out) .05s both;
+}
+html .ord-hero::before { content: ''; position: absolute; z-index: var(--z-raised); left: 0; top: 0; bottom: 0; width: 5px; background: var(--s); }
+html .ord-hero-photo {
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 220px; color: #fff; overflow: hidden;
+  background: linear-gradient(135deg, var(--cat), color-mix(in srgb, var(--cat) 55%, var(--surface)));
+}
+html .ord-hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html .ord-hero-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 22px 26px 22px 24px; }
+html .ord-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+html .ord-hero-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--num); }
+html .ord-hero-title { margin: 2px 0 0; font-size: 24px; font-weight: 300; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+html .ord-hero-title b { font-weight: 800; }
+html .ord-hero-sub { font-size: 14px; color: var(--text-muted); overflow-wrap: anywhere; }
+html .ord-hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 32px; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+html .ord-hero-meta .ord-master { flex: 1 1 220px; }
+html .ord-hero-date { font-size: 13px; color: var(--text-2); }
+html .ord-hero-date small { display: block; margin-top: 3px; font-size: 12px; color: var(--text-faint); }
+html .ord-hero-sum { font-size: 28px; font-weight: 800; letter-spacing: -.03em; color: var(--num); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html .ord-hero .ord-actions { margin-top: 6px; }
+html .ord-hero + .ord-panel { margin-top: 0; }
+
+/* ---------- 6. акцентная карточка статистики ---------- */
+html .pf .pf-stat--accent {
+  border-color: transparent; color: #fff; background: var(--hero-grad); box-shadow: var(--sh-md);
+}
+html .pf .pf-stat--accent:hover { border-color: transparent; }
+html .pf .pf-stat--accent .pf-stat-icon { background: rgb(255 255 255 / .16); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .26); }
+html .pf .pf-stat--accent .pf-stat-label { color: #cfe0ff; }
+html .pf .pf-stat--accent .pf-stat-value { color: #fff; }
+html .pf .pf-stat--accent .pf-stat-note { color: #b7cff7; }
+html .pf .pf-stat--accent::after { background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .16), transparent 72%); }
+
+/* ---------- адаптив ---------- */
+@media (max-width: 1100px) {
+  html .ord-row > .ord-track { grid-row: 5; }
+  html .ord-hero { grid-template-columns: 200px minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  html .ph--img .ph-main, html .ph--img .ph-body { padding-right: 190px; }
+  html .ph-img { height: 170px; right: 16px; }
+  html .ph--img { min-height: 190px; }
+}
+@media (max-width: 700px) {
+  html .ph { padding: 20px 18px 22px; }
+  html .ph--lap { padding-bottom: calc(22px + var(--hero-lap)); }
+  html .ph-main { gap: 12px; flex-wrap: wrap; }
+  html .ph-icon { width: 46px; height: 46px; }
+  html .ph-icon svg { width: 22px; height: 22px; }
+  html .ph-lead { font-size: 14px; }
+  html .ph-text { flex: 1 1 calc(100% - 60px); }
+  html .ph-badge { order: 3; margin-left: 58px; padding: 5px 12px; font-size: 13px; }
+  html .ph-action { width: 100%; }
+  html .ph-action .btn { width: 100%; }
+  html .ph-img { display: none; }
+  html .ph--img { min-height: 0; }
+  html .ph--img .ph-main, html .ph--img .ph-body { padding-right: 0; }
+  html .ph .ord-chip { flex: 0 0 auto; }
+  html .ph .ord-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  html .ph .ord-filters::-webkit-scrollbar { display: none; }
+  html .adm .admin-head { padding: 18px 18px; }
+}
+@media (max-width: 760px) {
+  html .ord-hero { grid-template-columns: minmax(0, 1fr); }
+  html .ord-hero::before { width: 100%; height: 5px; bottom: auto; }
+  html .ord-hero-photo { min-height: 150px; }
+  html .ord-hero-body { padding: 18px 16px; }
+  html .ord-hero-title { font-size: 20px; }
+}
+@media (max-width: 560px) {
+  /* на узком экране подписи трека показываем только у текущего шага */
+  html .ord-track li:not(.now) .ord-track-lbl { display: none; }
+  html .ord-track li:not(:last-child)::after { margin-right: 6px; }
+  html .ord-track li.now { flex: 3; }
+}
+
+@keyframes bl-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html .ph, html .ord-hero { animation: none; }
+}
+
+/* кнопка «Посмотреть профиль» на синей шапке */
+html .ph-action .pp-view { background: #fff; border-color: #fff; color: var(--deep); box-shadow: 0 6px 16px rgb(2 6 23 / .22); }
+html .ph-action .pp-view:hover { background: #eaf1ff; color: var(--navy); }
+
+/* ---------- чёрное → синее: активные элементы тоже в палитре ---------- */
+html .cab .page-btn.active, html .pf .page-btn.active { background: var(--azure); color: #fff; box-shadow: 0 6px 14px rgb(47 111 214 / .35); }
+html .pf-tab-pill { background: var(--azure); box-shadow: 0 6px 14px rgb(47 111 214 / .32); }
+html .pf-chip.active, html .ord-chip.active { background: var(--azure); border-color: var(--azure); color: #fff; }
+html .ph .ord-chip.active { background: #fff; border: none; color: var(--deep); }
+/* фото-заглушка крупной карточки: синий градиент вместо цвета категории */
+html .ord-hero-photo { background: linear-gradient(135deg, var(--deep), var(--azure) 60%, var(--sky)); }
+
+/* ---------- правки по скриншотам ---------- */
+/* наведение на строку: убираем вторую светлую полосу (inset-тень из human.css), остаётся только цветная полоса статуса, она утолщается */
+html .pf .pf-order[data-st]:hover, html .cab .ord-row[data-st]:hover {
+  box-shadow: none; background: linear-gradient(90deg, color-mix(in srgb, var(--s) 9%, transparent), transparent 65%);
+}
+html .ord-row[data-st]::before, html .pf-order[data-st]::before { transition: width .2s var(--ease-out); }
+html .ord-row[data-st]:hover::before, html .pf-order[data-st]:hover::before { width: 6px; }
+/* статус не наклоняется и не раздувается при наведении */
+html .pf .pf-status, html .cab .ord-status { transform: none; }
+html .pf .pf-order:hover .pf-status, html .cab .ord-row:hover .ord-status { transform: none; }
+
+/* крупная карточка: без боковой полосы, фото-панель слева, заглушка — светлая с синим кругом-иконкой */
+html .ord-hero::before { content: none; }
+html .ord-hero-photo { color: var(--blue); background: linear-gradient(160deg, var(--accent-soft-2), color-mix(in srgb, var(--sky) 38%, var(--surface))); }
+html .ord-hero-photo > svg { box-sizing: content-box; padding: 26px; border-radius: 50%; background: var(--surface); box-shadow: var(--sh-md); }
+html .ph:not(.ph--lap) + .ord-hero { margin-top: 0; }
+
+/* админка: активная страница синяя, место под кнопку «наверх» */
+html .adm .page-btn.active { background: var(--azure); color: #fff; box-shadow: 0 6px 14px rgb(47 111 214 / .35); }
+html .adm .adm-content { padding-bottom: 96px; }
+
+/* стык шапки и карточки: везде ровный отступ вместо наезда (у наезда по углам просвечивала шапка) */
+html { --hero-lap: 0px; }
+html .ph--lap { margin-bottom: 20px; }
+html .ph--lap + * { margin-top: 0; }
+
+/* ===== живое движение (обе темы) ===== */
+html .ph::before { animation: bl-drift 14s ease-in-out infinite alternate; }
+html .ph::after { animation: bl-drift 18s ease-in-out -6s infinite alternate-reverse; }
+html .ph .ph-icon { animation: bl-float 5s ease-in-out infinite; }
+html .ord-track li.now .ord-track-dot { animation: bl-pulse 2.4s ease-out infinite; }
+@keyframes bl-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-40px, 24px, 0) scale(1.18); } }
+@keyframes bl-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes bl-pulse {
+  0% { box-shadow: inset 0 0 0 5px var(--azure), 0 0 0 0 color-mix(in srgb, var(--azure) 55%, transparent); }
+  70%, 100% { box-shadow: inset 0 0 0 5px var(--azure), 0 0 0 9px transparent; }
+}
+/* блик, пробегающий по шапке один раз при открытии */
+html .ph > .ph-main::after, html .adm .admin-head::before {
+  content: ''; position: absolute; z-index: var(--z-behind); top: 0; bottom: 0; left: -40%; width: 30%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .16), transparent); transform: skewX(-18deg);
+  animation: bl-sheen 1.8s var(--ease-out) .35s 1 both;
+}
+html .ph-main { position: relative; }
+@keyframes bl-sheen { from { left: -40%; opacity: 1; } to { left: 120%; opacity: 0; } }
+@media (hover: hover) {
+  html .pf .pf-stat--accent:hover { transform: translateY(-5px); }
+}
+
+/* ===== тёмная тема: ярче и объёмнее ===== */
+html[data-theme="dark"] {
+  --hero-grad: linear-gradient(115deg, #0e2a86 0%, #1648c4 46%, #3a86ff 100%);
+  --glow: 0 10px 34px rgb(58 134 255 / .28);
+}
+/* фон: синие и бирюзовые световые пятна, медленно плывут (аврора из human.css делаем ярче) */
+html[data-theme="dark"] body:has(.pf, .adm, .cab) {
+  background:
+    radial-gradient(900px 520px at 8% -8%, rgb(47 111 214 / .34), transparent 62%),
+    radial-gradient(760px 480px at 98% 4%, rgb(58 134 255 / .22), transparent 62%),
+    radial-gradient(700px 520px at 60% 108%, rgb(34 190 220 / .14), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+html[data-theme="dark"] body:has(.pf, .adm, .cab)::before { opacity: 1; }
+html[data-theme="dark"] .ph::before { background: radial-gradient(circle, rgb(120 190 255 / .5), transparent 66%); }
+html[data-theme="dark"] .ph::after { background: radial-gradient(circle, rgb(34 190 220 / .38), transparent 70%); }
+html[data-theme="dark"] .ph, html[data-theme="dark"] .adm .admin-head { box-shadow: var(--glow), inset 0 1px 0 rgb(255 255 255 / .14); }
+
+/* карточки: с синим оттенком, тонкая светящаяся кромка сверху, подъём со свечением */
+html[data-theme="dark"] :is(.pf-panel, .ord-panel, .prof-card, .prof-head, .pf-stat, .rq-card, .adm-panel, .adm-stat, .cart-panel, .ord-hero) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--azure) 9%, var(--surface)), var(--surface) 70%);
+  border-color: color-mix(in srgb, var(--azure) 26%, var(--line));
+  box-shadow: inset 0 1px 0 rgb(125 179 232 / .14), var(--cab-sh);
+}
+@media (hover: hover) {
+  html[data-theme="dark"] :is(.pf-stat, .adm-stat, .rq-card):hover {
+    border-color: color-mix(in srgb, var(--sky) 55%, var(--line)); box-shadow: inset 0 1px 0 rgb(125 179 232 / .22), var(--glow);
+  }
+}
+html[data-theme="dark"] .pf .pf-stat--accent { background: var(--hero-grad); border-color: transparent; box-shadow: var(--glow), inset 0 1px 0 rgb(255 255 255 / .2); }
+
+/* меню-колонка: вертикальный градиент и свечение активного пункта */
+html[data-theme="dark"] .adm-side { background: linear-gradient(180deg, #0f2670, #0a1740 60%, #081030); }
+@media (min-width: 901px) {
+  html[data-theme="dark"] .cab .cab-side nav, html[data-theme="dark"] .pf .pf-side-inner {
+    background: linear-gradient(180deg, #112a78, #0a1a4a 65%, #081235); box-shadow: var(--glow), inset 0 1px 0 rgb(255 255 255 / .1);
+  }
+  html[data-theme="dark"] .cab .cab-side a.active, html[data-theme="dark"] .pf .pf-nav a.active {
+    background: linear-gradient(135deg, #2f6fd6, #3a86ff); box-shadow: 0 6px 22px rgb(58 134 255 / .55);
+  }
+}
+html[data-theme="dark"] .adm-side a.active { background: linear-gradient(135deg, #2f6fd6, #3a86ff); box-shadow: 0 6px 22px rgb(58 134 255 / .55); }
+
+/* акценты: светлее и с мягким свечением */
+html[data-theme="dark"] { --num: #6aa3ff; }
+html[data-theme="dark"] .ord-hero-sum, html[data-theme="dark"] .ord-sum, html[data-theme="dark"] .pf-order-sum { text-shadow: 0 0 18px rgb(58 134 255 / .45); }
+html[data-theme="dark"] .ord-track li.done::after { background: linear-gradient(90deg, #2f6fd6, #6aa3ff); box-shadow: 0 0 8px rgb(58 134 255 / .6); }
+html[data-theme="dark"] .ord-track li.done .ord-track-dot { background: linear-gradient(135deg, #2f6fd6, #6aa3ff); box-shadow: 0 0 10px rgb(58 134 255 / .6); }
+html[data-theme="dark"] :is(.ord-row, .pf-order)[data-st]::before { box-shadow: 0 0 10px color-mix(in srgb, var(--s) 70%, transparent); }
+html[data-theme="dark"] .ord-hero-photo { background: linear-gradient(160deg, #123a96, #2f6fd6 70%, #5ba0ff); color: #fff; }
+html[data-theme="dark"] .ord-hero-photo > svg { background: rgb(255 255 255 / .14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3), var(--glow); }
+html[data-theme="dark"] .ord-head { background: linear-gradient(90deg, color-mix(in srgb, var(--azure) 30%, var(--surface)), color-mix(in srgb, var(--azure) 12%, var(--surface))); color: #bcd6ff; }
+html[data-theme="dark"] .ord-chip.active, html[data-theme="dark"] .pf-chip.active, html[data-theme="dark"] .pf-tab-pill,
+html[data-theme="dark"] .page-btn.active { background: linear-gradient(135deg, #2f6fd6, #3a86ff); box-shadow: 0 6px 18px rgb(58 134 255 / .5); }
+html[data-theme="dark"] .ph .ord-chip.active { background: #fff; box-shadow: 0 4px 16px rgb(255 255 255 / .25); }
+
+@media (prefers-reduced-motion: reduce) {
+  html .ph::before, html .ph::after, html .ph .ph-icon, html .ord-track li.now .ord-track-dot,
+  html .ph > .ph-main::after, html .adm .admin-head::before { animation: none; }
+}
+
+/* ===== светлая тема: навигация светлая, голубая (тёмно-синей остаётся только в тёмной теме) ===== */
+@media (min-width: 901px) {
+  html:not([data-theme="dark"]) .cab .cab-side nav, html:not([data-theme="dark"]) .pf .pf-side-inner {
+    background: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%); box-shadow: var(--sh-md), 0 0 0 1px #d3e2fb;
+  }
+  html:not([data-theme="dark"]) .cab .cab-side a, html:not([data-theme="dark"]) .cab .cab-side button,
+  html:not([data-theme="dark"]) .pf .pf-nav a, html:not([data-theme="dark"]) .pf .pf-nav button { color: #1e3a8a; }
+  html:not([data-theme="dark"]) .cab .cab-side svg, html:not([data-theme="dark"]) .pf .pf-nav svg { color: #5f86c9; }
+  html:not([data-theme="dark"]) .cab .cab-side a:hover, html:not([data-theme="dark"]) .cab .cab-side button:hover,
+  html:not([data-theme="dark"]) .pf .pf-nav a:hover, html:not([data-theme="dark"]) .pf .pf-nav button:hover { background: rgb(47 111 214 / .1); color: var(--deep); }
+  html:not([data-theme="dark"]) .cab .cab-side a:hover svg, html:not([data-theme="dark"]) .cab .cab-side button:hover svg,
+  html:not([data-theme="dark"]) .pf .pf-nav a:hover svg, html:not([data-theme="dark"]) .pf .pf-nav button:hover svg { color: var(--azure); }
+  html:not([data-theme="dark"]) .cab .cab-side a.active, html:not([data-theme="dark"]) .pf .pf-nav a.active {
+    background: linear-gradient(135deg, #2f6fd6, #4a90ff); color: #fff; box-shadow: 0 6px 16px rgb(47 111 214 / .35);
+  }
+  html:not([data-theme="dark"]) .cab .cab-side a.active svg, html:not([data-theme="dark"]) .pf .pf-nav a.active svg { color: #fff; }
+  html:not([data-theme="dark"]) .pf .pf-me { border-bottom-color: #d3e2fb; }
+  html:not([data-theme="dark"]) .pf .pf-me-name { color: var(--navy); }
+  html:not([data-theme="dark"]) .pf .pf-me-role { color: #5f86c9; }
+  html:not([data-theme="dark"]) .pf .pf-sep { background: #d3e2fb; }
+}
+html:not([data-theme="dark"]) .adm .adm-side {
+  background: linear-gradient(180deg, #ffffff 0%, #eaf2ff 100%); border-right: 1px solid #d3e2fb;
+}
+html:not([data-theme="dark"]) .adm .adm-side a, html:not([data-theme="dark"]) .adm .adm-side button { color: #1e3a8a; }
+html:not([data-theme="dark"]) .adm .adm-side svg { color: #5f86c9; opacity: 1; }
+html:not([data-theme="dark"]) .adm .adm-side a:hover, html:not([data-theme="dark"]) .adm .adm-side button:hover { background: rgb(47 111 214 / .1); color: var(--deep); }
+html:not([data-theme="dark"]) .adm .adm-side a.active {
+  background: linear-gradient(135deg, #2f6fd6, #4a90ff); color: #fff; box-shadow: 0 6px 16px rgb(47 111 214 / .35);
+}
+html:not([data-theme="dark"]) .adm .adm-side a.active svg { color: #fff; }
+html:not([data-theme="dark"]) .adm .adm-side a.active::before { content: none; }
+html:not([data-theme="dark"]) .adm .adm-bottom { border-top-color: #d3e2fb; }
