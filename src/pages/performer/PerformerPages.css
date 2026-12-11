@@ -3,13 +3,15 @@
 .pf-lead { margin: 0 0 24px; font-size: 16px; color: var(--text-2); animation: rise .6s var(--ease-out) .06s both; }
 
 /* карточки статистики */
-.pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+/* карточек в ряд столько, сколько влезает (до трёх), иначе сумма и звёзды вылезают за край */
+.pf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 18px; margin-bottom: 24px; }
 .pf-stat { display: flex; align-items: center; gap: 18px; padding: 22px 20px; background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--r-lg); box-shadow: var(--sh-sm); animation: rise .6s var(--ease-out) both;
   transition: transform .25s var(--ease-out), box-shadow .25s; }
 .pf-stat:nth-child(2) { animation-delay: .06s; }
 .pf-stat:nth-child(3) { animation-delay: .12s; }
 .pf-stat:hover { transform: translateY(-3px); box-shadow: var(--sh-md); }
+.pf-stat > :last-child { min-width: 0; }
 .pf-stat-icon { width: 60px; height: 60px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%;
   transition: transform .35s var(--spring); }
 .pf-stat:hover .pf-stat-icon { transform: scale(1.1) rotate(-6deg); }
@@ -17,7 +19,7 @@
 .pf-stat-icon.pf-tone-blue { background: var(--accent-soft-2); color: var(--blue); }
 .pf-stat-icon.pf-tone-amber { background: var(--warning-bg); color: #f59e0b; }
 .pf-stat-label { font-size: 14px; color: var(--text-2); }
-.pf-stat-value { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 34px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.pf-stat-value { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 34px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; flex-wrap: wrap; row-gap: 2px; }
 .pf-stat-note { margin-top: 4px; font-size: 13px; color: var(--text-muted); min-height: 18px; }
 .pf-stars { display: inline-flex; gap: 2px; }
 
@@ -149,7 +151,6 @@
   .pf-order-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
 @media (max-width: 900px) {
-  .pf-stats { grid-template-columns: 1fr; }
   .pf-title { font-size: 28px; }
 }
 @media (max-width: 640px) {

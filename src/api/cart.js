@@ -34,6 +34,8 @@ export function normalizeItem(raw) {
     photoUrl: raw.photoUrl ?? s.photoUrl ?? null,
     categoryId: raw.categoryId ?? s.categoryId,
     comment: raw.comment ?? '',
+    // сервер считает доступность тем же правилом, что и каталог; если поля нет, считаем услугу доступной
+    isAvailable: raw.isAvailable ?? true,
     desiredDate: String(raw.desiredDate ?? raw.preferredDate ?? '').slice(0, 10),
     desiredTime: String(raw.desiredTime ?? '').slice(0, 5),
   }

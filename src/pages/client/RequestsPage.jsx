@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import PageHero from '../../components/layout/PageHero'
+import { plural } from '../../utils/plural'
 import { Link, useNavigate } from 'react-router-dom'
 import { BadgeCheck, CircleAlert, MapPin, MessageSquareText, Phone, Plus, Star, User } from 'lucide-react'
 import { getCategories } from '../../api/catalog'
@@ -278,15 +280,15 @@ export default function RequestsPage() {
 
   return (
     <div className="ord-page">
-      <div className="rq-head">
-        <div>
-          <h1>Запросы цены</h1>
-          <p className="ord-lead">
-            Опишите задачу, мастера пришлют свою цену, а вы выберете подходящее предложение.
-          </p>
-        </div>
-        <Button onClick={() => setCreating(true)}><Plus size={18} /> Новый запрос</Button>
-      </div>
+      <PageHero
+        icon={MessageSquareText}
+        light="Запросы"
+        bold="цены"
+        lead="Опишите задачу, мастера пришлют свою цену, а вы выберете подходящее предложение."
+        badge={state.status === 'ready' ? `${items.length} ${plural(items.length, ['запрос', 'запроса', 'запросов'])}` : null}
+        action={<Button onClick={() => setCreating(true)}><Plus size={18} /> Новый запрос</Button>}
+        lap={false}
+      />
 
       {state.status === 'loading' && <div aria-hidden="true">{[0, 1].map((i) => <div key={i} className="skeleton pf-sk-row" />)}</div>}
       {state.status === 'error' && <div className="form-alert" role="alert"><CircleAlert size={18} /><span>{state.error}</span></div>}

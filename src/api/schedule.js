@@ -8,5 +8,6 @@ export const saveMySchedule = (days) =>
   api('/api/performer/schedule', { method: 'PUT', body: { days } })
 
 // свободные слоты мастера на дату (YYYY-MM-DD): { date, hasSchedule, slots: [{ time: '09:00', isFree }] }
-export const getSlots = (performerId, date) =>
-  api(`/api/performers/${performerId}/slots?date=${encodeURIComponent(date)}`, { auth: false })
+// slots: сколько часов подряд нужно (почасовая услуга на несколько часов); слот свободен, только если свободны и следующие
+export const getSlots = (performerId, date, slots = 1) =>
+  api(`/api/performers/${performerId}/slots?date=${encodeURIComponent(date)}&slots=${slots}`, { auth: false })

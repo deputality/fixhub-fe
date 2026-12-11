@@ -7,6 +7,7 @@ import { useChatConnection, useChatEvent } from '../../realtime/useChat'
 import Modal from '../../components/common/Modal'
 import Pagination from '../../components/common/Pagination'
 import ReasonModal from '../../components/common/ReasonModal'
+import ScrollX from '../../components/common/ScrollX'
 import './AdminPage.css'
 import './AdminSections.css'
 import './AdminChats.css'
@@ -190,7 +191,7 @@ export default function AdminMessages() {
             </span>
           </div>
         ) : (
-          <div className="adm-table-wrap">
+          <ScrollX className="adm-table-wrap">
             <table className={`adm-table${loading ? ' is-loading' : ''}`}>
               <thead>
                 <tr>
@@ -224,7 +225,7 @@ export default function AdminMessages() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         )}
 
         <div className="adm-panel-foot">

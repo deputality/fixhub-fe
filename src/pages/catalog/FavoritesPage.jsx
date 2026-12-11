@@ -9,6 +9,7 @@ import { resolveCategoryMeta } from '../../utils/categoryMeta'
 import { useAuthGuard } from '../../utils/useAuthGuard'
 import FavoriteButton from '../../components/catalog/FavoriteButton'
 import ServiceCard from '../../components/catalog/ServiceCard'
+import PageHero from '../../components/layout/PageHero'
 import './FavoritesPage.css'
 
 function initials(name = '') {
@@ -75,10 +76,13 @@ export default function FavoritesPage() {
 
   return (
     <div className="fv">
-      <header className="fv-head">
-        <h1>Избранное</h1>
-        <p>Услуги и мастера, к которым вы хотите вернуться.</p>
-      </header>
+      <PageHero
+        icon={Heart}
+        bold="Избранное"
+        lead="Услуги и мастера, к которым вы хотите вернуться."
+        badge={ready ? `${services.length + performers.length} в списке` : null}
+        lap={false}
+      />
 
       <div className="fv-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'services'}

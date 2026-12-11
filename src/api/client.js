@@ -7,11 +7,17 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
   const token = localStorage.getItem('token')
   if (auth && token) headers.Authorization = `Bearer ${token}`
 
-  const res = await fetch(path, {
-    method,
-    headers,
-    body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
-  })
+  let res
+  try {
+    res = await fetch(path, {
+      method,
+      headers,
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+    })
+  } catch {
+    // сервер недоступен или пропала сеть: отдаём ошибку в том же виде, что и ответы API
+    throw { status: 0, error: 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз' }
+  }
 
   if (res.status === 204) return null
   const data = await res.json().catch(() => null)

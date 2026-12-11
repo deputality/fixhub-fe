@@ -4,15 +4,16 @@ import { getSlots } from '../../api/schedule'
 import '../common/Features.css'
 
 // Выбор времени у мастера с расписанием. Если расписания нет, ничего не показывает.
-// onLoaded(hasSchedule) сообщает родителю, нужно ли время; value/onChange — выбранное 'HH:mm' или ''
-export default function SlotPicker({ performerId, date, value, onChange, onLoaded }) {
+// onLoaded(hasSchedule) сообщает родителю, нужно ли время; value/onChange — выбранное 'HH:mm' или ''.
+// slots: сколько часов подряд занимает заказ (для почасовой услуги это количество)
+export default function SlotPicker({ performerId, date, value, onChange, onLoaded, slots = 1 }) {
   const [state, setState] = useState({ key: null, hasSchedule: false, slots: [], error: '' })
-  const key = performerId && date ? `${performerId}|${date}` : null
+  const key = performerId && date ? `${performerId}|${date}|${slots}` : null
 
   useEffect(() => {
     if (!key) return undefined
     let cancelled = false
-    getSlots(performerId, date)
+    getSlots(performerId, date, slots)
       .then((d) => {
         if (cancelled) return
         setState({ key, hasSchedule: d.hasSchedule, slots: d.slots ?? [], error: '' })
@@ -25,7 +26,7 @@ export default function SlotPicker({ performerId, date, value, onChange, onLoade
         setState({ key, hasSchedule: false, slots: [], error: 'Не удалось загрузить время' })
       })
     return () => { cancelled = true }
-    // value и колбэки намеренно не в зависимостях: слоты зависят только от мастера и даты
+    // value и колбэки намеренно не в зависимостях: слоты зависят только от мастера, даты и числа часов
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
 

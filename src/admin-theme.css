@@ -1,0 +1,391 @@
+/* ===== админка: оформление =====
+   Заменяет admin-polish.css и admin-scrollbars.css. Подключать после cabinet-polish.css.
+
+   Принципы: спокойная «приборная панель». Плоские поверхности и тонкие линии вместо градиентов и свечений,
+   один акцентный цвет для действия, нейтральное выделение для выбранного. Цифры моноширинные, чтобы колонки не прыгали.
+   Только токены и color-mix от них: светлая и тёмная темы работают без отдельных правил.
+   Все селекторы начинаются с .adm (или html:has(.adm) для окон, вынесенных в конец body), поэтому
+   правила не протекают в остальной сайт и не конфликтуют с базовыми файлами страниц. */
+
+html .adm {
+  --adm-ink-line: color-mix(in srgb, #fff 8%, transparent);
+  --adm-ink-text: color-mix(in srgb, #fff 62%, var(--ink-bg));
+  --adm-hair: color-mix(in srgb, var(--line) 70%, transparent);
+  --adm-sh: 0 1px 2px color-mix(in srgb, var(--ink-bg) 5%, transparent), 0 1px 1px color-mix(in srgb, var(--ink-bg) 3%, transparent);
+  background: transparent;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* ================= боковое меню ================= */
+.adm .adm-side {
+  padding: 22px 12px 18px; background: var(--ink-bg);
+  border-right: 1px solid var(--adm-ink-line);
+}
+.adm .adm-logo { margin: 0 0 28px 10px; }
+.adm .adm-logo:hover { transform: none; opacity: .85; }
+.adm .adm-logo img { height: 34px; }
+
+.adm .adm-nav, .adm .adm-bottom { gap: 2px; }
+.adm .adm-side a, .adm .adm-side button {
+  position: relative; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--r-sm);
+  color: var(--adm-ink-text); font-size: 13.5px; font-weight: 500; letter-spacing: -.005em;
+  transition: background .15s, color .15s;
+}
+.adm .adm-side svg { width: 18px; height: 18px; flex-shrink: 0; opacity: .8; transition: opacity .15s; }
+.adm .adm-side a:hover, .adm .adm-side button:hover {
+  background: color-mix(in srgb, #fff 5%, transparent); color: #fff; transform: none;
+}
+.adm .adm-side a:hover svg, .adm .adm-side button:hover svg { opacity: 1; }
+.adm .adm-side a.active {
+  background: color-mix(in srgb, #fff 9%, transparent); color: #fff; font-weight: 600; box-shadow: none;
+}
+.adm .adm-side a.active svg { opacity: 1; color: color-mix(in srgb, var(--blue) 55%, #fff); }
+/* метка выбранного пункта: короткая вертикальная черта у края */
+.adm .adm-side a.active::before {
+  content: ''; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--blue);
+}
+.adm .adm-bottom { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--adm-ink-line); }
+
+.adm .adm-badge {
+  min-width: 18px; height: 18px; padding: 0 5px; box-shadow: none;
+  background: color-mix(in srgb, var(--danger) 88%, #fff); font-size: 10.5px; font-variant-numeric: tabular-nums;
+}
+
+/* ================= верхняя полоса ================= */
+.adm .adm-top {
+  position: sticky; top: 0; z-index: var(--z-sticky); height: 64px; gap: 10px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  box-shadow: 0 1px 0 var(--adm-hair);
+}
+.adm .adm-bell:hover, .adm .theme-toggle:hover { transform: none; }
+.adm .adm-user { gap: 10px; margin-left: 6px; padding: 3px 12px 3px 3px; border: 1px solid var(--line); background: var(--surface); }
+.adm .adm-user:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.adm .adm-avatar { width: 32px; height: 32px; font-size: 12px; font-weight: 600; background: var(--accent-soft-2); }
+.adm .adm-role { font-size: 13px; font-weight: 500; color: var(--text-2); }
+
+/* ================= заголовок страницы ================= */
+.adm .adm-content { padding-top: 28px; }
+.adm .admin-head { margin-bottom: 4px; }
+.adm .admin-head h1 {
+  font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.028em;
+  color: var(--text); background: none; -webkit-text-fill-color: currentColor;
+}
+.adm .admin-head p { max-width: 64ch; margin: 8px 0 26px; font-size: 14.5px; line-height: 1.55; color: var(--text-muted); }
+
+/* ================= карточки статистики ================= */
+.adm .adm-stats { gap: 12px; }
+.adm .adm-stat {
+  align-items: center; gap: 14px; padding: 18px; overflow: visible;
+  border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--adm-sh);
+  transition: border-color .2s;
+}
+.adm .adm-stat::before { content: none; }
+.adm .adm-stat:hover { transform: none; box-shadow: var(--adm-sh); border-color: var(--line-strong); }
+.adm .adm-stat-icon {
+  width: 40px; height: 40px; align-self: flex-start; border-radius: var(--r-md); box-shadow: none;
+}
+.adm .adm-stat-icon svg { width: 20px; height: 20px; }
+.adm .adm-stat:hover .adm-stat-icon { transform: none; }
+.adm .adm-tone-blue { background: color-mix(in srgb, var(--blue) 11%, var(--surface)); color: var(--blue); }
+.adm .adm-tone-violet { background: color-mix(in srgb, var(--indigo) 11%, var(--surface)); color: color-mix(in srgb, var(--indigo) 70%, var(--text)); }
+.adm .adm-tone-amber { background: color-mix(in srgb, var(--st-progress) 14%, var(--surface)); color: var(--warning-text); }
+.adm .adm-tone-green { background: color-mix(in srgb, var(--st-done) 12%, var(--surface)); color: var(--success-text); }
+.adm .adm-tone-gray { background: var(--surface-3); color: var(--text-muted); }
+.adm .adm-stat-label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+.adm .adm-stat-value {
+  margin-top: 4px; font-size: clamp(22px, 1.9vw, 28px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.adm .adm-delta { margin-top: 6px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.adm .adm-stat-note { color: var(--text-faint); }
+
+/* ================= блоки ================= */
+.adm .adm-panel {
+  margin-top: 14px; padding: 20px 22px 16px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--adm-sh);
+}
+.adm .adm-panel-head { margin-bottom: 16px; }
+.adm .adm-panel-head h2 { font-size: 16px; font-weight: 600; letter-spacing: -.015em; }
+.adm .adm-panel-foot {
+  margin: 4px -22px 0; padding: 14px 22px 0; border-top: 1px solid var(--line-soft);
+  font-size: 13px; color: var(--text-muted);
+}
+.adm .adm-panel-foot b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* поиск в шапке блока */
+.adm .adm-search {
+  height: 36px; border-color: var(--line); border-radius: var(--r-md); background: var(--surface-2); color: var(--text-faint);
+}
+.adm .adm-search:hover { border-color: var(--line-strong); }
+.adm .adm-search:focus-within { background: var(--surface); }
+.adm .adm-search input { font-size: 13.5px; }
+.adm .adm-search input::placeholder { color: var(--text-faint); }
+.adm .adm-period .dropdown-trigger, .adm .as-filter .dropdown-trigger { height: 36px; background: var(--surface-2); }
+
+/* ================= таблицы ================= */
+.adm .adm-table-wrap { overflow: visible; margin-inline: -22px; padding: 0; }
+.adm .adm-table-wrap .sx-view { padding-inline: 22px; }
+.adm .adm-table-wrap .sx-rail { margin-inline: 22px; }
+.adm .adm-table { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.adm .adm-table thead th {
+  padding: 0 16px 11px; background: none; border-bottom: 1px solid var(--line);
+  color: var(--text-faint); font-size: 12px; font-weight: 500; letter-spacing: .01em; text-transform: none;
+}
+.adm .adm-table thead th:first-child, .adm .adm-table thead th:last-child { border-radius: 0; }
+.adm .adm-table thead th:first-child, .adm .adm-table td:first-child { padding-left: 4px; }
+.adm .adm-table td {
+  padding: 15px 16px; border-bottom: 1px solid var(--line-soft); font-size: 13.5px; line-height: 1.4; color: var(--text);
+}
+.adm .adm-table tbody tr:last-child td { border-bottom-color: transparent; }
+.adm .adm-table tbody tr { transition: background .12s; }
+.adm .adm-table tbody tr:hover { background: none; }
+.adm .adm-table tbody tr:hover td { background: color-mix(in srgb, var(--text) 2.5%, transparent); }
+.adm .adm-table tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 var(--blue); }
+.adm .adm-table .adm-row-empty:hover td, .adm .adm-table .adm-row-skel:hover td { background: none; box-shadow: none; }
+.adm .adm-cell-id { color: var(--text-faint); font-size: 12.5px; }
+.adm .adm-cell-date { color: var(--text-muted); font-size: 12.5px; }
+.adm .adm-cell-email a { text-decoration: none; color: var(--text); font-weight: 500; }
+.adm .adm-cell-email a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.adm .adm-mini-avatar { font-weight: 600; background: var(--accent-soft-2); color: var(--blue); }
+.adm .adm-row-suspect td:first-child { box-shadow: inset 2px 0 0 var(--danger); }
+
+/* чаты: число сообщений и последнее сообщение */
+.adm .ac-chat-row:hover td { background: color-mix(in srgb, var(--text) 2.5%, transparent); }
+.adm .ac-count { font-weight: 600; color: var(--text); }
+.adm .ac-last { color: var(--text-muted); }
+
+/* ================= метки статуса и роли ================= */
+.adm .adm-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 8px;
+  font-size: 12px; font-weight: 500; line-height: 1.35; letter-spacing: 0;
+}
+.adm .adm-role-client { background: color-mix(in srgb, var(--blue) 10%, transparent); color: var(--blue); }
+.adm .adm-role-performer { background: color-mix(in srgb, var(--indigo) 11%, transparent); color: color-mix(in srgb, var(--indigo) 75%, var(--text)); }
+.adm .adm-role-admin { background: color-mix(in srgb, var(--st-progress) 14%, transparent); color: var(--warning-text); }
+.adm .adm-st-active, .adm .adm-st-blocked, .adm .adm-st-hidden, .adm .adm-st-verified, .adm .adm-st-attention,
+.adm .adm-st-unverified { font-weight: 500; }
+.adm .adm-st-active::before, .adm .adm-st-blocked::before, .adm .adm-st-hidden::before,
+.adm .adm-st-verified::before, .adm .adm-st-attention::before, .adm .adm-st-unverified::before {
+  content: ''; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: currentColor;
+}
+.adm .adm-st-active { background: color-mix(in srgb, var(--st-done) 11%, transparent); color: var(--success-text); }
+.adm .adm-st-blocked { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger-text); }
+.adm .adm-st-verified { background: color-mix(in srgb, var(--blue) 10%, transparent); color: var(--blue); }
+.adm .adm-st-attention { background: color-mix(in srgb, var(--st-progress) 14%, transparent); color: var(--warning-text); }
+.adm .adm-st-hidden, .adm .adm-st-unverified { background: var(--surface-3); color: var(--text-muted); }
+.adm .adm-suspect { font-weight: 500; background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger-text); }
+
+/* ================= вкладки ================= */
+/* выбранная вкладка нейтральная и контрастная, синий остаётся за действиями */
+.adm .adm-tabs { gap: 6px; }
+.adm .adm-tab, .adm .as-tab {
+  height: 34px; min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--surface); color: var(--text-2); font-size: 13px; font-weight: 500; box-shadow: none;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.adm .adm-tab:hover, .adm .as-tab:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.adm .as-tab:active { transform: none; }
+.adm .adm-tab.active, .adm .as-tab.active {
+  background: var(--text); border-color: var(--text); color: var(--surface); box-shadow: none;
+}
+.adm .adm-tab-count { min-width: 18px; padding: 0 6px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--surface-3); }
+.adm .adm-tab.active .adm-tab-count { background: color-mix(in srgb, var(--surface) 20%, transparent); color: var(--surface); }
+.adm .adm-tab.warn:not(.active) { border-color: var(--line-danger); color: var(--danger-text); }
+
+/* ================= кнопки ================= */
+.adm .as-add-btn {
+  height: 40px; padding: 0 18px; border-radius: var(--r-md); background: var(--blue);
+  font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--blue) 30%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+}
+.adm .as-add-btn:hover { background: var(--blue-600); filter: none; transform: none;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--blue) 30%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent); }
+.adm .as-add-btn:active { transform: translateY(1px); }
+
+.adm .adm-act-btn, .adm .as-btn {
+  min-height: 34px; height: auto; gap: 7px; padding: 0 13px; border-radius: var(--r-md);
+  font-size: 13px; font-weight: 500; box-shadow: none;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text-2);
+}
+.adm .adm-act-btn:hover:not(:disabled), .adm .as-btn:hover:not(:disabled) {
+  transform: none; box-shadow: none; background: var(--surface-2); border-color: var(--line-strong);
+}
+.adm .adm-act-btn:active:not(:disabled), .adm .as-btn:active:not(:disabled) { transform: translateY(1px); }
+.adm .as-btn { min-width: 0; color: var(--blue); }
+.adm .adm-act-btn.verify, .adm .adm-act-btn.unblock { color: var(--success-text); }
+.adm .adm-act-btn.block { color: var(--danger-text); }
+.adm .adm-act-btn.docs { color: var(--blue); }
+.adm .adm-act-btn.unverify, .adm .adm-act-btn.dismiss { color: var(--text-muted); }
+.adm .adm-act-btn.verify:hover:not(:disabled), .adm .adm-act-btn.unblock:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--st-done) 8%, var(--surface)); border-color: var(--line-success);
+}
+.adm .adm-act-btn.block:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface)); border-color: var(--line-danger);
+}
+.adm .adm-act-btn.docs:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--blue) 7%, var(--surface)); border-color: color-mix(in srgb, var(--blue) 35%, var(--line));
+}
+
+/* главное действие в карточках «Входящих» — сплошная заливка, без градиента */
+.adm .inbox-section .adm-act-btn.verify {
+  border-color: transparent; background: var(--st-done); color: #fff;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent);
+}
+.adm .inbox-section .adm-act-btn.verify:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--st-done) 88%, #000); border-color: transparent; filter: none;
+}
+
+/* значки-кнопки в таблице пользователей */
+.adm .adm-icon-btn {
+  width: 32px; height: 32px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--text-muted);
+}
+.adm .adm-icon-btn svg { width: 16px; height: 16px; }
+.adm .adm-icon-btn:hover:not(:disabled) { transform: none; box-shadow: none; background: var(--surface-2); border-color: var(--line-strong); }
+.adm .adm-icon-btn.verify, .adm .adm-icon-btn.unblock { border-color: var(--line); background: var(--surface); color: var(--success-text); }
+.adm .adm-icon-btn.block { border-color: var(--line); background: var(--surface); color: var(--danger-text); }
+.adm .adm-icon-btn.unverify { border-color: var(--line); background: var(--surface); color: var(--text-muted); }
+.adm .adm-icon-btn.verify:hover:not(:disabled), .adm .adm-icon-btn.unblock:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--st-done) 8%, var(--surface)); border-color: var(--line-success);
+}
+.adm .adm-icon-btn.block:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 7%, var(--surface)); border-color: var(--line-danger); }
+
+/* панель массовых действий */
+.adm .adm-bulk { border-color: var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.adm .adm-bulk.on {
+  border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); background: color-mix(in srgb, var(--blue) 6%, var(--surface));
+  box-shadow: var(--sh-sm);
+}
+
+/* пагинация: без прыжков и свечения */
+.adm .pagination { gap: 4px; }
+.adm .page-btn {
+  min-width: 32px; height: 32px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500;
+  font-variant-numeric: tabular-nums; box-shadow: none;
+}
+.adm .page-btn:hover:not(:disabled) { transform: none; background: var(--surface-3); color: var(--text); }
+.adm .page-btn:active:not(:disabled) { transform: none; }
+.adm .page-btn.active { transform: none; background: var(--text); color: var(--surface); box-shadow: none; }
+
+/* ================= категории, отзывы, статистика ================= */
+.adm .as-cat-icon { width: 34px; height: 34px; border-radius: var(--r-md); }
+.adm .as-cat-icon svg { width: 17px; height: 17px; }
+.adm tr:hover .as-cat-icon { transform: none; }
+.adm .as-cat-name { font-size: 14px; font-weight: 500; }
+.adm .as-cat-slug { font-size: 12px; }
+.adm .as-bars li { font-size: 13px; }
+.adm .as-bar-track { height: 6px; background: var(--surface-3); }
+.adm .as-rows > div { font-size: 13px; }
+
+/* график */
+.adm .adm-chart-grid { stroke: var(--line-soft); }
+.adm .adm-chart-text { fill: var(--text-faint); font-variant-numeric: tabular-nums; }
+.adm .adm-chart-line { stroke-width: 2; }
+.adm .adm-chart-tip { border-radius: var(--r-sm); font-variant-numeric: tabular-nums; }
+
+/* ================= «Входящие» и жалобы ================= */
+.adm .as-complaint {
+  border: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--adm-sh); transition: border-color .2s;
+}
+.adm .as-complaint:hover { transform: none; box-shadow: var(--adm-sh); border-color: var(--line-strong); }
+.adm .as-target-box { border: 1px solid var(--line-soft); background: var(--surface-2); }
+.adm .as-complaint:has(.as-target-box) .as-target-box {
+  border-color: color-mix(in srgb, var(--st-progress) 22%, var(--line-soft));
+  background: color-mix(in srgb, var(--st-progress) 5%, var(--surface-2));
+}
+.adm .inbox-section .as-complaint { gap: 14px; padding: 18px 20px; }
+.adm .inbox-section .as-complaint-actions { padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.adm .inbox-section .adm-mini-avatar { width: 36px; height: 36px; font-size: 12.5px; background: var(--accent-soft-2); color: var(--blue); }
+.adm .inbox-section .as-complaint-head b { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.adm .inbox-section .adm-panel-head h2 { display: flex; align-items: center; gap: 8px; }
+.adm .as-complaint-date { font-variant-numeric: tabular-nums; }
+.adm .as-complaints-empty { border-style: solid; border-color: var(--line); background: var(--surface-2); }
+
+/* пустые «Входящие»: спокойная отметка, нарисованная линиями */
+.adm .inbox-empty {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 24px 0; padding: 48px 16px;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
+  font-size: 15px; color: var(--text-muted);
+}
+.adm .inbox-empty::before {
+  content: ''; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line-success); background: color-mix(in srgb, var(--st-done) 9%, var(--surface));
+}
+.adm .inbox-empty::after {
+  content: ''; position: absolute; left: 50%; top: 70px; width: 13px; height: 7px;
+  border-left: 2px solid var(--success-text); border-bottom: 2px solid var(--success-text);
+  transform: translate(-50%, -75%) rotate(-45deg);
+}
+
+/* ================= полосы прокрутки ================= */
+/* Горизонтальные полосы таблиц заменены компонентом ScrollX. Остальные (страница, окна, переписка)
+   тонкие и без дорожки; у вложенных областей ползунок проявляется, только когда на область навели. */
+html:has(.adm) { --adm-thumb: color-mix(in srgb, var(--text-muted) 30%, transparent); }
+html:has(.adm)::-webkit-scrollbar, html:has(.adm) *::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+html:has(.adm)::-webkit-scrollbar-track, html:has(.adm) *::-webkit-scrollbar-track { background: transparent; }
+html:has(.adm)::-webkit-scrollbar-thumb, html:has(.adm) *::-webkit-scrollbar-thumb {
+  border: 3px solid transparent; border-radius: var(--r-pill); background: transparent; background-clip: padding-box;
+}
+html:has(.adm)::-webkit-scrollbar-thumb, html:has(.adm) *:hover::-webkit-scrollbar-thumb {
+  background-color: var(--adm-thumb);
+}
+html:has(.adm)::-webkit-scrollbar-thumb:hover, html:has(.adm) *::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--text-muted) 55%, transparent); border-width: 2px;
+}
+html:has(.adm)::-webkit-scrollbar-button, html:has(.adm) *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+html:has(.adm)::-webkit-scrollbar-corner, html:has(.adm) *::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  html:has(.adm), html:has(.adm) * { scrollbar-width: thin; scrollbar-color: var(--adm-thumb) transparent; }
+}
+/* вкладки на телефоне листаются свайпом, полоса под ними не нужна */
+.adm .adm-tabs, .adm .as-tabs { scrollbar-width: none; }
+.adm .adm-tabs::-webkit-scrollbar, .adm .as-tabs::-webkit-scrollbar { display: none; }
+
+/* окно переписки (открывается поверх, вне .adm) */
+html:has(.adm) .ac-thread { gap: 8px; padding: 4px 6px 4px 2px; }
+html:has(.adm) .ac-msg { border-color: var(--line-soft); border-radius: var(--r-md); background: var(--surface-2); }
+html:has(.adm) .ac-msg.is-performer { border-color: color-mix(in srgb, var(--blue) 18%, var(--line-soft)); background: color-mix(in srgb, var(--blue) 7%, var(--surface)); }
+html:has(.adm) .ac-msg-head { font-size: 12px; }
+html:has(.adm) .ac-msg-head time, html:has(.adm) .ac-msg-head span { font-variant-numeric: tabular-nums; }
+
+/* ================= планшет и телефон ================= */
+@media (max-width: 900px) {
+  .adm .adm-top { height: 60px; background: color-mix(in srgb, var(--bg) 92%, transparent); }
+  .adm .adm-side a.active::before { left: -12px; }
+  .adm .adm-content { padding-top: 20px; }
+  .adm .admin-head h1 { font-size: 24px; }
+  .adm .admin-head p { margin-bottom: 18px; }
+}
+@media (max-width: 760px) {
+  /* таблица превращается в карточки: краевые отступы и прокрутка больше не нужны */
+  .adm .adm-table-wrap { margin-inline: 0; }
+  .adm .adm-table-wrap .sx-view { padding-inline: 0; }
+  .adm .adm-table thead th:first-child, .adm .adm-table td:first-child { padding-left: 0; }
+  .adm .adm-table tbody tr { border-color: var(--line); border-radius: var(--r-md); }
+  .adm .adm-table tbody tr:hover td { background: none; box-shadow: none; }
+  .adm .adm-table td { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+  .adm .adm-table tbody tr:last-child td { border-bottom-color: var(--line-soft); }
+  .adm .adm-table tbody tr td:last-child { border-bottom: none; }
+}
+@media (max-width: 640px) {
+  .adm .adm-content { padding-inline: 12px; }
+  .adm .adm-panel { padding: 16px 14px 14px; }
+  .adm .adm-panel-foot { margin-inline: -14px; padding-inline: 14px; }
+  .adm .adm-panel-head { row-gap: 10px; }
+  .adm .adm-tabs { margin-inline: -14px; padding-inline: 14px; }
+  .adm .as-complaint, .adm .inbox-section .as-complaint { padding: 14px; }
+  .adm .as-complaint-date { margin-left: 0; width: 100%; }
+  .adm .as-complaint-actions > .adm-act-btn { flex: 1 1 140px; justify-content: center; }
+  .adm .as-toolbar { flex-direction: column; align-items: stretch; }
+  .adm .as-tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+  .adm .as-tab { flex-shrink: 0; }
+  .adm .as-add-btn { width: 100%; justify-content: center; }
+  .adm .as-top { row-gap: 14px; }
+  .adm .adm-act-btn { min-height: 44px; }
+}
+@media (min-width: 761px) {
+  .adm .inbox-section .as-complaint-actions { justify-content: flex-end; }
+}

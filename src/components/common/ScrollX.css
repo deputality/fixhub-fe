@@ -1,0 +1,45 @@
+/* горизонтальная прокрутка без системной полосы, см. ScrollX.jsx
+   --sx-fade: цвет фона под контейнером (в него уходит затухание у краёв) */
+.sx { --sx-fade: var(--surface); position: relative; min-width: 0; }
+
+.sx-view { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.sx-view::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* затухание у краёв: появляется, только если в эту сторону есть что прокручивать */
+.sx::before, .sx::after {
+  content: ''; position: absolute; top: 0; bottom: 14px; z-index: var(--z-raised); width: 56px;
+  pointer-events: none; opacity: 0; transition: opacity .3s var(--ease);
+}
+.sx::before { left: 0; background: linear-gradient(90deg, var(--sx-fade) 8%, transparent); }
+.sx::after { right: 0; background: linear-gradient(270deg, var(--sx-fade) 8%, transparent); }
+.sx-fade-l::before, .sx-fade-r::after { opacity: 1; }
+
+/* дорожка: под таблицей, видна едва-едва; ползунок проявляется при наведении и прокрутке */
+.sx-rail {
+  position: relative; height: 14px; margin-top: 2px; cursor: pointer; touch-action: none;
+}
+.sx-rail::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; transform: translateY(-50%);
+  border-radius: 2px; background: var(--line-soft); transition: background .25s, height .2s var(--ease-out);
+}
+.sx-thumb {
+  position: absolute; top: 50%; left: 0; height: 4px; margin-top: -2px; border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text-muted) 38%, transparent);
+  cursor: grab; will-change: transform;
+  transition: height .2s var(--ease-out), margin-top .2s var(--ease-out), background .2s, opacity .3s;
+}
+/* увеличенная зона захвата, чтобы не целиться в 4 px */
+.sx-thumb::before { content: ''; position: absolute; inset: -6px 0; }
+
+.sx:hover .sx-rail::before, .sx-active .sx-rail::before { background: var(--line); }
+.sx:hover .sx-thumb, .sx-active .sx-thumb { background: color-mix(in srgb, var(--text-muted) 60%, transparent); }
+.sx-rail:hover .sx-thumb, .sx-thumb:active { height: 6px; margin-top: -3px; background: var(--blue); }
+.sx-thumb:active { cursor: grabbing; }
+
+@media (hover: none) {
+  /* на сенсорных экранах тянут сам контент, дорожка только показывает положение */
+  .sx-rail { height: 10px; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx::before, .sx::after, .sx-thumb, .sx-rail::before { transition: none; }
+}

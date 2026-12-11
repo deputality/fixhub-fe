@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CircleAlert, CircleCheck, Eye, EyeOff, KeyRound } from 'lucide-react'
+import { CircleAlert, CircleCheck, Eye, EyeOff, KeyRound, Settings } from 'lucide-react'
+import PageHero from '../../components/layout/PageHero'
 import { changePassword, getProfile, updateEmailNotifications } from '../../api/profile'
 import { useToast } from '../../context/ToastContext'
 import Button from '../../components/common/Button'
@@ -77,8 +78,7 @@ export default function PerformerSettingsPage() {
 
   return (
     <div className="ps">
-      <h1>Настройки</h1>
-      <p className="ps-sub">Уведомления и безопасность аккаунта.</p>
+      <PageHero icon={Settings} bold="Настройки" lead="Уведомления и безопасность аккаунта." lap={false} />
 
       {loadError && <div className="form-alert" role="alert"><CircleAlert size={18} /><span>{loadError}</span></div>}
 

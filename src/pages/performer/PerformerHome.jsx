@@ -1,14 +1,25 @@
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import { CircleCheck, Coins, Plus, Star } from 'lucide-react'
+import { CircleCheck, Coins, House, Plus, Star } from 'lucide-react'
+import PageHero from '../../components/layout/PageHero'
 import { getPerformerReviews } from '../../api/performer'
 import { useAuth } from '../../context/AuthContext'
 import Button from '../../components/common/Button'
+import CountUp from '../../components/common/CountUp'
 import OnboardingCard from './OnboardingCard'
 import OrdersPanel from './OrdersPanel'
 import ReviewsPanel from './ReviewsPanel'
 import ServicesPanel from './ServicesPanel'
 import './PerformerPages.css'
+
+// приветствие по времени суток для рукописной пометки
+function daypart() {
+  const h = new Date().getHours()
+  if (h < 5) return 'Доброй ночи'
+  if (h < 12) return 'Доброе утро'
+  if (h < 18) return 'Добрый день'
+  return 'Добрый вечер'
+}
 
 const TABS = [
   { value: 'services', label: 'Мои услуги' },
@@ -56,8 +67,25 @@ export default function PerformerHome() {
 
   return (
     <div className="pf-home">
-      <h1 className="pf-title">Добро пожаловать, {firstName}!</h1>
-      <p className="pf-lead">Здесь вы можете управлять своими заказами, услугами и получать новые заявки.</p>
+      <PageHero
+        icon={House}
+        light="Добро пожаловать,"
+        bold={`${firstName}!`}
+        lead="Здесь вы можете управлять своими заказами, услугами и получать новые заявки."
+        image="/hero-master.png"
+        lap={false}
+      >
+        {stats && (
+          <p className="hand-note" aria-live="polite">
+            <span>
+              {daypart()}!{' '}
+              {stats.newOrders > 0
+                ? `Новых заказов: ${stats.newOrders}, клиенты ждут ответа`
+                : 'Новых заказов пока нет, самое время обновить портфолио'}
+            </span>
+          </p>
+        )}
+      </PageHero>
 
       <OnboardingCard />
 
@@ -66,15 +94,15 @@ export default function PerformerHome() {
           <span className="pf-stat-icon pf-tone-green"><CircleCheck size={30} /></span>
           <div>
             <div className="pf-stat-label">Выполнено заказов</div>
-            <div className="pf-stat-value">{stats ? stats.completedOrders : '—'}</div>
+            <div className="pf-stat-value">{stats ? <CountUp value={stats.completedOrders} /> : '—'}</div>
             <div className="pf-stat-note">За всё время</div>
           </div>
         </div>
-        <div className="pf-stat">
+        <div className="pf-stat pf-stat--accent">
           <span className="pf-stat-icon pf-tone-blue"><Coins size={30} /></span>
           <div>
             <div className="pf-stat-label">Общая сумма</div>
-            <div className="pf-stat-value">{stats ? `${stats.completedAmount} BYN` : '—'}</div>
+            <div className="pf-stat-value">{stats ? <CountUp value={`${stats.completedAmount} BYN`} /> : '—'}</div>
             <div className="pf-stat-note">По выполненным заказам</div>
           </div>
         </div>
@@ -83,7 +111,7 @@ export default function PerformerHome() {
           <div>
             <div className="pf-stat-label">Рейтинг</div>
             <div className="pf-stat-value">
-              {rating.loaded && rating.value != null ? Number(rating.value).toFixed(1) : '—'}
+              {rating.loaded && rating.value != null ? <CountUp value={Number(rating.value).toFixed(1)} /> : '—'}
               {rating.value != null && <Stars value={rating.value} />}
             </div>
             <div className="pf-stat-note">

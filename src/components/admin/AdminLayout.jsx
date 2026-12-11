@@ -5,9 +5,8 @@ import { getAdminUsers, getComplaintsCount } from '../../api/admin'
 import { useAuth } from '../../context/AuthContext'
 import NotificationsBell from '../layout/NotificationsBell'
 import ThemeToggle from '../common/ThemeToggle'
+import { useLogoSrc } from '../../utils/theme'
 import './AdminLayout.css'
-
-const LOGO_SRC = '/logo-admin.svg'
 
 const NAV = [
   { to: '/admin/inbox', label: 'Входящие', icon: Inbox, inbox: true },
@@ -26,6 +25,7 @@ function initials(name = '') {
 
 export default function AdminLayout() {
   const { user, logout } = useAuth()
+  const logoSrc = useLogoSrc()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [newComplaints, setNewComplaints] = useState(0)
@@ -70,7 +70,7 @@ export default function AdminLayout() {
       {menuOpen && <div className="adm-overlay" onClick={closeMenu} />}
       <aside className={`adm-side${menuOpen ? ' open' : ''}`}>
         <Link to="/admin" className="adm-logo" aria-label="FixHub" onClick={closeMenu}>
-          <img src={LOGO_SRC} alt="FixHub" />
+          <img src={logoSrc} alt="FixHub" />
         </Link>
 
         <nav className="adm-nav">
